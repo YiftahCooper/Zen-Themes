@@ -235,8 +235,19 @@ def run(screen, z, base, capture, folders):
           await sleep(500);""")
     check("only separator moves", """rect(T.pane).bottom <= rect(T.ws.tabsContainer).top + 1
       && rect(T.pane.querySelector('.pinned-tabs-container-separator')).top >= rect(T.ws.tabsContainer).bottom-1""")
-    js("await SineAPI.manager.rebuildMods(false, false); await sleep(900);")
-    check("reload", """document.querySelectorAll('#superpins-slot-sizing').length === 1
+    # Sine imports the two modules asynchronously, even after rebuildMods returns.
+    js("""T.orientation = window.__superPinsOrientation;
+          T.style = document.getElementById('superpins-slot-sizing');
+          await SineAPI.manager.rebuildMods();
+          for (let i = 0; i < 100; i++) {
+            if (window.__superPinsOrientation && window.__superPinsOrientation !== T.orientation
+                && !T.style.isConnected && document.getElementById('superpins-slot-sizing')) break;
+            await sleep(50);
+          }
+          await sleep(350);""")
+    check("both scripts reloaded once", """window.__superPinsOrientation
+      && window.__superPinsOrientation !== T.orientation && !T.style.isConnected
+      && document.querySelectorAll('#superpins-slot-sizing').length === 1
       && window.__zenSectionScrollRepair?.owners.size === 1 && hit(T.head)""")
 
 
