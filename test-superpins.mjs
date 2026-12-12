@@ -40,7 +40,8 @@ function fixture() {
     getBoundingClientRect: () => ({ height: 36 }),
     scrollIntoView(options) {
       assert.equal(options.block, "nearest");
-      assert.equal(options.behavior, "instant");
+      assert.ok(["instant", "smooth"].includes(options.behavior));
+      this.behavior = options.behavior;
       this.revealed++;
     },
   };
@@ -93,6 +94,7 @@ function fixture() {
     });
   return {
     win,
+    browser: context.gBrowser,
     media,
     pane,
     tab,
@@ -302,11 +304,12 @@ test("the row just above the list scrolls it up and stops at the top", () => {
   assert.equal(f.frames.size, 0);
 });
 
-test("a version 2 copy takes over an older shared copy and keeps both owners", () => {
+test("a version 3 copy takes over a version 2 copy and keeps both owners", () => {
   const f = fixture();
   const oldOwners = new Map([[{}, { matches: true }]]);
   let oldListening = true;
   const old = {
+    version: 2,
     owners: oldOwners,
     release(owner) {
       oldOwners.delete(owner);
@@ -322,7 +325,7 @@ test("a version 2 copy takes over an older shared copy and keeps both owners", (
   f.load();
   const shared = f.win.__zenSectionScrollRepair;
   assert.notEqual(shared, old);
-  assert.equal(shared.version, 2);
+  assert.equal(shared.version, 3);
   assert.equal(oldListening, false);
   assert.equal(shared.owners.size, 2);
   old.release(oldOwner);
@@ -330,4 +333,139 @@ test("a version 2 copy takes over an older shared copy and keeps both owners", (
   f.unloads.at(-1)();
   for (const listeners of f.events.values()) assert.equal(listeners.size, 0);
   assert.equal(f.win.__zenSectionScrollRepair, undefined);
+});
+
+test("a distant return to a folder after closing a tab respects reduced motion", () => {
+  const f = fixture();
+  f.load();
+  f.tab.group = { localName: "zen-folder" };
+  const previousTab = {};
+  const select = () => f.fire("TabSelect", { detail: { previousTab } });
+  select();
+  f.frame();
+  assert.equal(f.tab.behavior, "instant");
+  select();
+  previousTab.closing = true;
+  f.frame();
+  assert.equal(f.tab.behavior, "smooth");
+  f.win.gReduceMotion = true;
+  select();
+  f.frame();
+  assert.equal(f.tab.behavior, "instant");
+  f.win.gReduceMotion = false;
+  f.tab.group = null;
+  select();
+  f.frame();
+  assert.equal(f.tab.behavior, "instant");
+});
+
+test("only a current confirmed address reveals a reused blank tab", () => {
+  const f = fixture();
+  f.load();
+  f.win.gZenUIManager = { _isOwner: (seq) => seq === 45 };
+  const close = (closeSeq, onElementPicked = true) =>
+    f.fire("ZenURLBarClosed", { detail: { closeSeq, onElementPicked } });
+  close(44);
+  f.frame();
+  close(45, false);
+  f.frame();
+  assert.equal(f.tab.revealed, 0);
+  close(45);
+  f.frame();
+  assert.equal(f.tab.revealed, 1);
+  close(45);
+  f.browser.selectedTab = {};
+  f.frame();
+  assert.equal(f.tab.revealed, 1);
+});
+
+test("auto-grow only changes orientation in icon grids and gives it back on unload", () => {
+  const source = readFileSync(
+    new URL("SuperPins/dist/patches.uc.mjs", import.meta.url),
+    "utf8"
+  );
+  const mode = new EventTarget();
+  mode.matches = false;
+  const win = new EventTarget();
+  const unloads = [];
+  win.addUnloadListener = (fn) => unloads.push(fn);
+  win.matchMedia = (query) => {
+    for (const pref of [
+      "zen.tabs.vertical",
+      "zen.view.sidebar-expanded",
+      "uc.pins.auto-grow",
+      "uc.pins.legacy-layout",
+    ])
+      assert.ok(query.includes(pref));
+    return mode;
+  };
+  const panes = [];
+  function pane() {
+    const node = {
+      attrs: new Map([["orient", "vertical"]]),
+      getAttribute(name) {
+        return this.attrs.get(name) ?? null;
+      },
+      setAttribute(name, value) {
+        this.attrs.set(name, value);
+      },
+      hasAttribute(name) {
+        return this.attrs.has(name);
+      },
+      removeAttribute(name) {
+        this.attrs.delete(name);
+      },
+    };
+    panes.push(node);
+    return node;
+  }
+  const listening = new Map();
+  class Observer {
+    constructor(fn) {
+      this.fn = fn;
+    }
+    observe(el, options) {
+      assert.equal(options.attributeFilter.join(","), "orient");
+      listening.set(el, this.fn);
+    }
+    disconnect() {
+      for (const [el, fn] of listening)
+        if (fn === this.fn) listening.delete(el);
+    }
+  }
+  const context = vm.createContext({
+    window: win,
+    MutationObserver: Observer,
+    document: { querySelectorAll: () => panes },
+  });
+  const first = pane();
+  vm.runInContext(source, context);
+  assert.equal(first.getAttribute("orient"), "vertical");
+  assert.equal(listening.size, 0);
+  mode.matches = true;
+  mode.dispatchEvent(new Event("change"));
+  assert.equal(first.hasAttribute("orient"), false);
+  first.setAttribute("orient", "vertical");
+  listening.get(first)([{ target: first }]);
+  assert.equal(first.hasAttribute("orient"), false);
+  const second = pane();
+  win.dispatchEvent(new Event("ZenWorkspacesUIUpdate"));
+  assert.equal(second.hasAttribute("orient"), false);
+  assert.equal(listening.size, 2);
+  mode.matches = false;
+  mode.dispatchEvent(new Event("change"));
+  assert.equal(listening.size, 0);
+  assert.equal(first.getAttribute("orient"), "vertical");
+  mode.matches = true;
+  mode.dispatchEvent(new Event("change"));
+  vm.runInContext(source, context);
+  unloads[0]();
+  assert.equal(listening.size, 2);
+  first.setAttribute("orient", "horizontal");
+  unloads[1]();
+  assert.equal(first.getAttribute("orient"), "horizontal");
+  assert.equal(second.getAttribute("orient"), "vertical");
+  assert.equal(listening.size, 0);
+  mode.dispatchEvent(new Event("change"));
+  assert.equal(listening.size, 0);
 });

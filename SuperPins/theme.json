@@ -1,7 +1,7 @@
 {
   "id": "ad97bb70-0066-4e42-9b5f-173a5e42c6fc",
   "name": "SuperPins",
-  "description": "This Zen Mod enhances pinned tabs/Essentials, by making some UI/UX changes.",
+  "description": "Customize pinned tabs and Essentials in Zen. Use an icon grid, keep folder titles visible and scroll pins separately.",
   "homepage": "https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins",
   "supportsUnload": true,
   "style": {
@@ -15,13 +15,13 @@
       "include": ["chrome://browser/content/browser.xhtml"]
     }
   },
-  "readme": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/ad97bb70-0066-4e42-9b5f-173a5e42c6fc/readme.md",
-  "image": "https://raw.githubusercontent.com/zen-browser/theme-store/main/themes/ad97bb70-0066-4e42-9b5f-173a5e42c6fc/image.png",
+  "readme": "https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/README.md",
+  "image": "https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/images/grid.png",
   "author": "CosmoCreeper",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "preferences": "preferences.json",
   "tags": ["tabs"],
   "createdAt": "2024-08-28",
-  "updatedAt": "2026-11-13",
+  "updatedAt": "2026-12-12",
   "fork": ["zen"]
 }

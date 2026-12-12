@@ -1,7 +1,7 @@
 [
   {
     "property": "uc.essentials.width",
-    "label": "Select the general width of Essentials (The width before the Essentials start wrapping to the next row)",
+    "label": "Width of each Essential before the row wraps",
     "type": "dropdown",
     "placeholder": "Zen Default",
     "defaultValue": "Normal",
@@ -22,7 +22,7 @@
   },
   {
     "property": "uc.essentials.gap",
-    "label": "Select the gap between Essentials",
+    "label": "Gap between Essentials",
     "type": "dropdown",
     "placeholder": "Zen Default",
     "defaultValue": "Normal",
@@ -43,12 +43,12 @@
   },
   {
     "property": "uc.pins.essentials-layout",
-    "label": "Adds selected width and gap styles from Essentials to pinned tabs as well",
+    "label": "Use the same width and gap for the pinned tab grid",
     "type": "checkbox"
   },
   {
     "property": "uc.essentials.color-scheme",
-    "label": "Background/Color types of Essentials",
+    "label": "Essential backgrounds",
     "type": "dropdown",
     "placeholder": "Zen Default",
     "options": [
@@ -60,17 +60,17 @@
   },
   {
     "property": "uc.essentials.box-like-corners",
-    "label": "Makes the Essentials look more box like (Less rounded edges)",
+    "label": "Give Essentials less rounded corners",
     "type": "checkbox"
   },
   {
     "property": "uc.essentials.same-height",
-    "label": "Makes the Essentials have the same height of Pinned Tabs",
+    "label": "Match the height of Essentials to pinned tabs",
     "type": "checkbox"
   },
   {
     "property": "uc.essentials.auto-grow",
-    "label": "Makes the Essentials auto-grow to fit the full width of its row.",
+    "label": "Stretch Essentials to fill each row",
     "type": "checkbox"
   },
   {
@@ -80,13 +80,13 @@
   },
   {
     "property": "uc.essentials.transition-speed",
-    "label": "Speed of background transition for essentials (requires above checkbox to be enabled).",
+    "label": "Essential hover duration (for example, 100ms)",
     "type": "string",
     "defaultValue": "100ms"
   },
   {
     "property": "uc.essentials.position",
-    "label": "Select the position of Essentials (doesn't work on >1.21.1b with container-specific essentials)",
+    "label": "Position of Essentials",
     "type": "dropdown",
     "placeholder": "Top",
     "options": [
@@ -113,27 +113,27 @@
   },
   {
     "property": "uc.superpins.pinned-extensions",
-    "label": "Add pinned extensions (extension buttons that can appear on top of essentials)",
+    "label": "Arrange buttons added to the tabs toolbar in rows above the tabs",
     "type": "checkbox"
   },
   {
     "property": "uc.pins.legacy-layout",
-    "label": "Makes pinned tabs look similar to Essentials (icon only in a grid)",
+    "label": "Show pinned tabs as an icon grid in the expanded sidebar",
     "type": "checkbox"
   },
   {
     "property": "uc.pins.auto-grow",
-    "label": "Makes pinned tabs auto-grow to fit the full width of its row.",
+    "label": "Stretch icons in the pinned tab grid to fill each row",
     "type": "checkbox"
   },
   {
     "property": "uc.pins.full-width-folders",
-    "label": "Shows pinned folders at full width with labels",
+    "label": "Keep tab titles inside folders when using the icon grid",
     "type": "checkbox"
   },
   {
     "property": "uc.pins.bg",
-    "label": "Adds a background to the pinned tabs",
+    "label": "Add a background to each pinned tab",
     "type": "checkbox"
   },
   {
@@ -143,13 +143,13 @@
   },
   {
     "property": "uc.pins.transition-speed",
-    "label": "Speed of background transition for pins (requires above checkbox to be enabled).",
+    "label": "Pinned tab hover duration (for example, 100ms)",
     "type": "string",
     "defaultValue": "100ms"
   },
   {
     "property": "zen.workspaces.show-workspace-indicator",
-    "label": "Shows the workspace-indicator between Essentials and Pins",
+    "label": "Show the workspace name and menu",
     "type": "checkbox",
     "defaultValue": true
   },
@@ -186,12 +186,12 @@
   },
   {
     "property": "uc.pins.active-bg",
-    "label": "Adds a custom background to active pinned tabs",
+    "label": "Use a custom background for the selected pinned tab",
     "type": "checkbox"
   },
   {
     "property": "mod.superpins.pins.active-bg",
-    "label": "Custom background for active pinned tabs.",
+    "label": "Selected tab color (for example, #4677a1)",
     "type": "string"
   },
   {
@@ -206,12 +206,12 @@
   },
   {
     "property": "uc.pins.separator-at-bottom",
-    "label": "Show separator at bottom when it would normally be hidden",
+    "label": "When the divider is hidden, show it and Clear at the bottom",
     "type": "checkbox"
   },
   {
     "property": "uc.tabs.show-separator",
-    "label": "When to display separator",
+    "label": "Show the divider and Clear button above ordinary tabs",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [
@@ -220,7 +220,7 @@
         "value": "never"
       },
       {
-        "label": "When there are pinned tabs only",
+        "label": "When there are pinned tabs",
         "value": "pinned-shown"
       },
       {
@@ -250,7 +250,7 @@
   },
   {
     "property": "uc.pinned.height",
-    "label": "Height of Pinned tabs",
+    "label": "Pinned tab height",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [
@@ -270,7 +270,7 @@
   },
   {
     "property": "uc.favicon.size",
-    "label": "Size of tabs favicons",
+    "label": "Tab icon size",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [
@@ -334,23 +334,23 @@
   },
   {
     "property": "uc.essentials.grid-count",
-    "label": "Makes Essentials have a limited amount of columns",
+    "label": "Limit the number of Essentials in a row",
     "type": "checkbox"
   },
   {
     "property": "mod.superpins.essentials.grid-count",
-    "label": "Number of slots in essentials grid.",
+    "label": "Maximum Essentials per row (whole number)",
     "type": "string",
     "defaultValue": "1"
   },
   {
     "property": "uc.pins.grid-count",
-    "label": "Makes pinned tabs have a limited amount of columns",
+    "label": "Limit the number of icons per row in the pinned tab grid",
     "type": "checkbox"
   },
   {
     "property": "mod.superpins.pins.grid-count",
-    "label": "Number of slots in pins grid.",
+    "label": "Maximum pinned tabs per row (whole number)",
     "type": "string",
     "defaultValue": "1"
   }

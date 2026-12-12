@@ -1,12 +1,60 @@
+/* Sine exposes the two count fields as free text. Ignore invalid values
+ * instead of letting one bad token invalidate the entire flex shorthand. */
+@property --mod-superpins-pins-grid-count {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --mod-superpins-essentials-grid-count {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 1;
+}
+
 @media (-moz-pref("zen.tabs.vertical")) {
-  /* Prevents stuff from being clipped off from bottom of Essentials */
-  .zen-essentials-container {
-    overflow: visible !important;
+  /* Leave room for the workspace name, a pin, New Tab and an ordinary
+   * tab, even when a narrow sidebar forces Essentials into one column. */
+  #tabbrowser-tabs {
+    --superpins-row: calc(
+      var(--tab-min-height, 36px) + 2 * var(--tab-margin-block, 2px)
+    );
+    --superpins-height: var(--superpins-row);
+  }
+
+  :root
+    #tabbrowser-tabs
+    #zen-essentials
+    .zen-essentials-container:not([hidden="true"]) {
+    --superpins-row-step: calc(
+      var(--tab-min-height, 40px) + 2 * var(--tab-margin-block, 2px) +
+        var(--essentials-gap, 4px)
+    );
+
+    @media (-moz-pref("uc.essentials.same-height")) {
+      --superpins-row-step: calc(
+        var(--superpins-height) + var(--essentials-gap, 4px)
+      );
+    }
+
+    max-height: max(
+      60px,
+      round(
+          down,
+          var(--superpins-list-height, 100vh - 155px) - 3 *
+            var(--superpins-row) - var(--superpins-height) - 26px -
+            var(--btrnewtab-row, 0px) - var(--superpins-clear-space, 0px),
+          var(--superpins-row-step)
+        ) +
+        6px
+    ) !important;
+    overflow: hidden auto !important;
+    transition-property: grid-template-columns !important;
   }
 
   /* Makes essentials transparent (when toggled) */
   @media (-moz-pref("uc.essentials.color-scheme", "transparent")) {
-    .tabbrowser-tab[zen-essential="true"]:not(:hover, [selected="true"])
+    .tabbrowser-tab[zen-essential="true"]:not(:hover, [selected])
       .tab-stack
       .tab-background {
       background-color: transparent !important;
@@ -17,7 +65,7 @@
     /* Default essentials-width and essentials-gap variables (set to browser default) to fix some bugs */
     :root,
     .zen-essentials-container {
-      --essentials-gap: calc(var(--zen-toolbox-padding) - 2px);
+      --essentials-gap: var(--zen-space-4, 4px);
 
       @media (-moz-pref("uc.essentials.width", "Thin")) {
         --min-essentials-width-wrap: 50px !important;
@@ -44,23 +92,6 @@
       }
     }
 
-    @media (-moz-pref("uc.essentials.width")) {
-      @media (-moz-pref("uc.essentials.auto-grow")) {
-        .tabbrowser-tab[zen-essential] {
-          min-width: calc(100% - var(--zen-toolbox-padding) * 2) !important;
-        }
-      }
-
-      @media (-moz-pref("uc.essentials.grid-count")) {
-        .zen-essentials-container {
-          grid-template-columns: repeat(
-            var(--mod-superpins-essentials-grid-count),
-            minmax(var(--min-essentials-width-wrap), auto)
-          ) !important;
-        }
-      }
-    }
-
     @media (-moz-pref("uc.essentials.gap")) {
       .zen-essentials-container {
         gap: var(--essentials-gap) var(--essentials-gap) !important;
@@ -68,308 +99,335 @@
     }
   }
 
-  @media (-moz-pref("uc.tabs.show-separator", "never")) {
-    @media not (-moz-pref("uc.pins.separator-at-bottom")) {
-      .pinned-tabs-container-separator {
-        display: none !important;
+  /* The separator contains Zen's Clear button. Only the separator can move.
+   * Keep the pinned list in flow and reserve a row for a bottom separator. */
+  @media (-moz-pref("uc.pins.separator-at-bottom")) {
+    @media (-moz-pref("uc.tabs.show-separator", "never")) {
+      #tabbrowser-tabs {
+        --superpins-clear-space: var(--zen-size-22, 22px);
       }
     }
 
-    .zen-workspace-pinned-tabs-section:not(
-        :has(
-          [zen-dragtarget],
-          zen-folder .tab-group-label-container[zen-dragtarget]
-        )
-      ):has(> :nth-child(2)) {
-      &:has(> :nth-child(3)) {
-        padding-bottom: 6px !important;
-      }
+    .workspace-arrowscrollbox {
+      --superpins-fallback-display: flex;
+      --superpins-fallback-position: absolute;
+      --superpins-fallback-space: var(--zen-size-22, 22px);
+    }
+  }
 
-      &:not(:has(.tabbrowser-tab)) {
-        padding-bottom: 0 !important;
-      }
-
-      @media (-moz-pref("uc.pins.separator-at-bottom")) {
-        &:has(.tabbrowser-tab),
-        &:not(:has(.tabbrowser-tab)) {
-          position: fixed !important;
-          bottom: 0;
-          padding-bottom: 0 !important;
-        }
-      }
+  @media (-moz-pref("uc.tabs.show-separator", "never")) {
+    .workspace-arrowscrollbox {
+      --superpins-separator-display: var(--superpins-fallback-display, none);
+      --superpins-separator-position: var(
+        --superpins-fallback-position,
+        relative
+      );
+      --superpins-separator-space: var(--superpins-fallback-space, 0px);
     }
   }
 
   @media (-moz-pref("uc.tabs.show-separator", "pinned-shown")) {
-    .zen-workspace-pinned-tabs-section:not(
-        :has(
-          [zen-dragtarget],
-          zen-folder .tab-group-label-container[zen-dragtarget]
-        ),
-        :has(.tabbrowser-tab)
-      ):has(> :nth-child(2)) {
-      padding-bottom: 0 !important;
-
-      @media (-moz-pref("uc.pins.separator-at-bottom")) {
-        position: fixed !important;
-        bottom: 0;
-        padding-bottom: 0 !important;
-      }
-
-      @media not (-moz-pref("uc.pins.separator-at-bottom")) {
-        .pinned-tabs-container-separator {
-          display: none !important;
-        }
-      }
+    .workspace-arrowscrollbox:not(
+      :has(.zen-workspace-pinned-tabs-section :is(.tabbrowser-tab, zen-folder))
+    ) {
+      --superpins-separator-display: var(--superpins-fallback-display, none);
+      --superpins-separator-position: var(
+        --superpins-fallback-position,
+        relative
+      );
+      --superpins-separator-space: var(--superpins-fallback-space, 0px);
     }
   }
 
   @media (-moz-pref("uc.tabs.show-separator", "essentials-shown")) {
-    zen-workspace[active="true"]:has(
-        .zen-workspace-pinned-tabs-section .tabbrowser-tab
+    #tabbrowser-tabs:not(
+        :has(.zen-essentials-container:not([hidden="true"]) .tabbrowser-tab)
+      )
+      .workspace-arrowscrollbox:not(
+        :has(
+          .zen-workspace-pinned-tabs-section :is(.tabbrowser-tab, zen-folder)
+        )
       ) {
-      &:has(
-        ~ #zen-tabs-wrapper
-          #zen-browser-tabs-container
-          #vertical-pinned-tabs-container
-          .zen-workspace-tabs-section[active="true"]
-          .tabbrowser-tab
-      ) {
-        margin-top: 6px !important;
+      --superpins-separator-display: var(--superpins-fallback-display, none);
+      --superpins-separator-position: var(
+        --superpins-fallback-position,
+        relative
+      );
+      --superpins-separator-space: var(--superpins-fallback-space, 0px);
+    }
+  }
+
+  @media (-moz-pref("uc.tabs.show-separator", "never")),
+    (-moz-pref("uc.tabs.show-separator", "pinned-shown")),
+    (-moz-pref("uc.tabs.show-separator", "essentials-shown")) {
+    .workspace-arrowscrollbox {
+      padding-bottom: var(--superpins-separator-space, 0);
+
+      .pinned-tabs-container-separator {
+        display: var(--superpins-separator-display, flex) !important;
+        position: var(--superpins-separator-position, relative) !important;
+        bottom: 0;
+        inset-inline-start: 0;
       }
     }
+  }
 
-    .zen-essentials-container {
-      &:has(> :nth-child(1))
-        ~ #zen-tabs-wrapper
-        .zen-workspace-pinned-tabs-section {
-        min-height: 20px !important;
+  /* Compact sidebars already show a single icon per row. Keep Zen's own
+   * layout there, during native drag targeting and inside full-width folders. */
+  @media (-moz-pref("uc.pins.legacy-layout")) and (-moz-pref("zen.view.sidebar-expanded")) {
+    #tabbrowser-tabs
+      .zen-workspace-pinned-tabs-section:not(
+        :has([zen-dragtarget]),
+        [data-bzf-workspace-projection="hidden"]:not([data-bzf-stable-pins])
+      ) {
+      --superpins-gap: 3px;
+      --superpins-min: var(--tab-pinned-min-width-expanded, 46px);
+      --superpins-display: grid;
+      --superpins-cell: var(--superpins-min);
 
-        .pinned-tabs-container-separator {
-          max-height: unset !important;
+      @media (-moz-pref("uc.pins.essentials-layout")) {
+        --superpins-gap: var(--essentials-gap, 4px);
+        --superpins-min: var(--min-essentials-width-wrap, 50px);
+      }
+
+      @media (-moz-pref("uc.pins.grid-count")) {
+        /* The requested count is an upper limit. Wrap earlier if a narrower
+         * sidebar or a nested folder has less room than that. */
+        --superpins-cell: max(
+          var(--superpins-min),
+          (100% + var(--superpins-gap)) /
+            max(1, var(--mod-superpins-pins-grid-count, 1)) -
+            var(--superpins-gap)
+        );
+      }
+
+      @media (-moz-pref("uc.pins.auto-grow")) {
+        --superpins-display: flex;
+      }
+
+      display: var(--superpins-display) !important;
+      flex-flow: row wrap !important;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, var(--superpins-cell)), 1fr)
+      ) !important;
+      gap: var(--superpins-gap) !important;
+      align-content: start;
+
+      & > .zen-tab-group-start {
+        --superpins-fold: 1;
+
+        position: absolute;
+        visibility: hidden;
+      }
+
+      /* Let Zen's Rename Tab field take a whole row while it has focus. */
+      .tabbrowser-tab:has(#tab-label-input) {
+        grid-column: 1 / -1;
+        flex-basis: 100% !important;
+      }
+
+      .tab-editor-container {
+        margin-inline-start: 6px;
+      }
+
+      & > .tabbrowser-tab {
+        flex: 1 1 var(--superpins-cell) !important;
+        min-width: 0 !important;
+        width: auto !important;
+        margin: 0 !important;
+
+        &
+          :is(
+            .tab-close-button,
+            .tab-reset-button,
+            .tab-reset-pin-button,
+            .better-zen-folders-url-pin,
+            .tab-label-container:not(.tab-editor-container)
+          ) {
+          display: none !important;
+        }
+
+        .tab-content {
+          justify-content: center !important;
+        }
+
+        .tab-audio-button {
+          --tab-content-button-size: 18px;
+
+          position: absolute !important;
+          inset-block-start: 2px;
+          inset-inline-end: 2px;
+          margin: 0 !important;
+        }
+
+        .tab-icon-stack {
+          position: relative !important;
+          transform: none !important;
+          pointer-events: inherit !important;
+          inset: auto !important;
+          margin: 0 !important;
+        }
+
+        :is(.tab-icon-image, .tab-icon-pending, .tab-throbber) {
+          margin-inline: 0 !important;
+        }
+      }
+
+      &
+        > :is(
+          zen-folder,
+          tab-group,
+          tab-split-view-wrapper,
+          .pinned-tabs-container-separator
+        ) {
+        grid-column: 1 / -1;
+        flex-basis: 100%;
+        min-width: 0;
+      }
+
+      @media not (-moz-pref("uc.pins.full-width-folders")) {
+        /* Simultaneous folds can leave Zen's first container unhidden. */
+        zen-folder[collapsed]:not(
+            [has-active],
+            [data-bzf-projection],
+            [data-bzf-expanding]
+          )
+          > .tab-group-container:not([hidden], [data-superpins-folding]) {
+          display: none !important;
+        }
+
+        zen-folder > .tab-group-container:not([hidden]) {
+          display: var(--superpins-display) !important;
+          flex-flow: row wrap !important;
+          grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(100%, var(--superpins-cell)), 1fr)
+          ) !important;
+          gap: var(--superpins-gap) !important;
+          margin-inline-start: 14px !important;
+
+          & > .zen-tab-group-start {
+            --superpins-fold: 1;
+
+            position: absolute;
+            visibility: hidden;
+          }
+
+          & > :is(zen-folder, tab-group, tab-split-view-wrapper) {
+            grid-column: 1 / -1;
+            flex-basis: 100%;
+            margin-inline-start: 0 !important;
+            min-width: 0;
+          }
+
+          & > .tabbrowser-tab {
+            flex: 1 1 var(--superpins-cell) !important;
+            min-width: 0 !important;
+            width: auto !important;
+            margin-inline-start: 0 !important;
+
+            &
+              :is(
+                .tab-close-button,
+                .tab-reset-button,
+                .tab-reset-pin-button,
+                .better-zen-folders-url-pin,
+                .tab-label-container:not(.tab-editor-container)
+              ) {
+              display: none !important;
+            }
+
+            .tab-content {
+              justify-content: center !important;
+            }
+
+            .tab-audio-button {
+              --tab-content-button-size: 18px;
+
+              position: absolute !important;
+              inset-block-start: 2px;
+              inset-inline-end: 2px;
+              margin: 0 !important;
+            }
+
+            .tab-icon-stack {
+              position: relative !important;
+              transform: none !important;
+              pointer-events: inherit !important;
+              inset: auto !important;
+              margin: 0 !important;
+            }
+
+            :is(.tab-icon-image, .tab-icon-pending, .tab-throbber) {
+              margin-inline: 0 !important;
+            }
+          }
         }
       }
     }
   }
 
-  /* Enables legacy layout for pinned tabs (icon only in grid) */
-  @media (-moz-pref("uc.pins.legacy-layout")) {
-    .zen-tab-group-start {
-      display: none;
-    }
-
-    #navigator-toolbox[zen-sidebar-expanded="true"] {
-      /* disable icon shift when tab was renamed */
-      .zen-workspace-pinned-tabs-section
-        .tabbrowser-tab
-        > .tab-stack
-        > .tab-content
-        > .tab-icon-stack {
-        left: unset !important;
-      }
-
-      #tabbrowser-tabs,
-      .tabbrowser-tab[zen-pinned-changed="true"]:not([zen-essential])
-        > .tab-stack
-        > .tab-content
-        > .tab-icon-stack {
-        position: unset !important;
-        top: unset !important;
-      }
-
-      .zen-workspace-pinned-tabs-section:not(
-        :has(
-          [zen-dragtarget],
-          zen-folder .tab-group-label-container[zen-dragtarget]
-        )
-      ) {
-        .tabbrowser-tab[pinned] {
-          .tab-close-button,
-          .tab-reset-button,
-          .tab-reset-pin-button,
-          .tab-label-container {
-            display: none !important;
-          }
-        }
-      }
-    }
-
-    /* Make pinned tabs auto-grow to span full width of row */
-    @media (-moz-pref("uc.pins.auto-grow")) {
-      .zen-workspace-pinned-tabs-section:not(
-        :has(
-          [zen-dragtarget],
-          zen-folder .tab-group-label-container[zen-dragtarget]
-        )
-      ) {
+  @media (-moz-pref("uc.pins.legacy-layout")) and (-moz-pref("zen.view.sidebar-expanded")) {
+    /* Zen keeps siblings at zero height while a selected tab stays visible.
+     * Close the gaps as those rows shrink, and keep them out of hit testing. */
+    @media (prefers-reduced-motion: no-preference) {
+      #tabbrowser-tabs .zen-workspace-pinned-tabs-section {
         &,
-        zen-folder > .tab-group-container {
-          display: flex !important;
-          flex-flow: row wrap !important;
-
-          & > zen-folder {
-            flex-basis: 100%;
-          }
-
-          & > .tabbrowser-tab {
-            width: auto !important;
-            min-width: var(--tab-pinned-min-width-expanded) !important;
-            flex: 1 1 auto !important;
-          }
-
-          & > tab-group {
-            width: 100% !important;
-          }
-        }
-      }
-
-      @media (-moz-pref("uc.pins.grid-count")) {
-        /* Logic for pinned tabs that have auto-grow and grid-count. Must use +1 to fix */
-        #vertical-pinned-tabs-container > .zen-workspace-tabs-section,
-        .zen-workspace-pinned-tabs-section:not(
-          :has(
-            [zen-dragtarget],
-            zen-folder .tab-group-label-container[zen-dragtarget]
-          )
-        ) {
-          & > .tabbrowser-tab {
-            width: calc(
-              100% / (var(--mod-superpins-pins-grid-count) + 1)
-            ) !important;
-          }
+        .tab-group-container {
+          transition: row-gap 180ms ease-in-out;
         }
       }
     }
 
-    @media not (-moz-pref("uc.pins.auto-grow")) {
-      .zen-workspace-pinned-tabs-section:not(
-        :has(
-          [zen-dragtarget],
-          zen-folder .tab-group-label-container[zen-dragtarget]
-        )
-      ) {
-        &,
-        zen-folder > .tab-group-container {
-          grid-template-columns: repeat(
-            auto-fit,
-            minmax(var(--tab-pinned-min-width-expanded), auto)
-          ) !important;
-          display: grid !important;
-
-          @media (-moz-pref("uc.pins.grid-count")) {
-            grid-template-columns: repeat(
-              var(--mod-superpins-pins-grid-count),
-              minmax(var(--tab-pinned-min-width-expanded), auto)
-            ) !important;
-          }
-        }
-
-        zen-folder {
-          grid-column: -1 / 1;
-        }
-      }
-    }
-
-    /* The actual grid layout */
-    .zen-workspace-pinned-tabs-section:not(
-      :has(
-        [zen-dragtarget],
-        zen-folder .tab-group-label-container[zen-dragtarget]
+    #tabbrowser-tabs
+      #tabbrowser-arrowscrollbox
+      :is(
+        zen-workspace[collapsedpinnedtabs]:has(
+            > zen-workspace-collapsible-pins[has-active]
+          ),
+        zen-folder[collapsed][has-active]
       )
-    ) {
-      &:has(> :nth-child(3)),
-      zen-folder > .tab-group-container:has(> :nth-child(3)) {
-        position: relative !important;
-        overflow: visible !important;
-        gap: 3px !important;
-        max-width: calc(100% - var(--zen-toolbox-padding) * 2) !important;
-        margin-top: 5px;
-      }
+      :is(.zen-workspace-pinned-tabs-section, .tab-group-container) {
+      row-gap: 0 !important;
 
-      &:has(> :nth-child(3)) {
-        margin: 0 var(--zen-toolbox-padding) !important;
-        padding: 0 var(--zen-toolbox-padding) !important;
-      }
-
-      &:has(> :nth-child(2)) {
-        position: relative !important;
-        padding-bottom: 25px !important;
-      }
-
-      .tabbrowser-tab {
-        --toolbarbutton-inner-padding: 0;
-
-        &[aria-hidden="true"] {
-          display: none;
-        }
-      }
-
-      .tab-icon-stack {
-        margin-left: 50% !important;
-        transform: translateX(-50%) !important;
-      }
-
-      & > *:not(tab-group) {
-        margin: 0 !important;
-      }
-
-      & > tab-group .tab-icon-stack {
-        margin: auto !important;
-      }
-
-      zen-folder > .tab-group-container:has(> :nth-child(3)) {
-        margin-inline-start: 14px !important;
-
-        & > * {
-          margin-inline-start: 0 !important;
-          margin-left: 0 !important;
-        }
-      }
-
-      zen-folder[collapsed] .tab-group-container {
-        display: none !important;
+      /* Wait for Zen to finish the fade before hiding the inactive tile. */
+      &
+        > .tabbrowser-tab:not(
+          [folder-active],
+          [selected],
+          [data-bzf-visibility]
+        )[style*="height: 0px;"][style*="opacity: 0;"] {
+        visibility: hidden !important;
       }
     }
+  }
 
-    .pinned-tabs-container-separator {
-      position: absolute !important;
-      bottom: 0 !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-      width: calc(100% - var(--zen-toolbox-padding) * 2) !important;
-    }
-
-    @media (-moz-pref("arcline.superpin")) {
-      .pinned-tabs-container-separator {
-        bottom: -4px !important;
-      }
-    }
-
-    /* Shows pinned folders at full width with labels instead of grid icons */
-    @media (-moz-pref("uc.pins.full-width-folders")) {
-      #vertical-pinned-tabs-container,
+  /* Zen folds a column by pulling its first row upward. A grid ignores that
+   * margin, and a scrollable column can contain more rows than Zen measures. */
+  @media (-moz-pref("uc.pins.stay-at-top")),
+    (-moz-pref("uc.pins.legacy-layout")) and (-moz-pref("zen.view.sidebar-expanded")) {
+    #tabbrowser-tabs
+      zen-workspace[collapsedpinnedtabs]:not(
+        :has(> zen-workspace-collapsible-pins[has-active])
+      )
       .zen-workspace-pinned-tabs-section:not(
-        :has(
-          [zen-dragtarget],
-          zen-folder .tab-group-label-container[zen-dragtarget]
-        )
-      ) {
-        zen-folder {
-          .tabbrowser-tab[pinned] .tab-label-container {
-            display: flex !important;
-          }
+        [data-superpins-folding],
+        [data-bzf-workspace-projection]
+      )
+      > :not(.pinned-tabs-container-separator, .space-fake-collapsible-start) {
+      display: none !important;
+    }
 
-          .tab-icon-stack {
-            margin-left: 0% !important;
-            transform: translateX(0%) !important;
-          }
+    #tabbrowser-arrowscrollbox
+      .zen-workspace-pinned-tabs-section
+      > .pinned-tabs-container-separator {
+      flex-shrink: 0;
+    }
 
-          &:not([collapsed]) > .tab-group-container {
-            display: flex !important;
-            flex-flow: column nowrap !important;
-          }
-        }
-      }
+    #tabbrowser-arrowscrollbox [data-superpins-folding] {
+      overflow: clip !important;
+      pointer-events: none;
     }
   }
 
@@ -380,68 +438,51 @@
     }
   }
 
-  /* If Essentials have a grid count but do not have auto-grow on */
-  @media (-moz-pref("uc.essentials.grid-count")) {
-    .zen-essentials-container {
-      grid-template-columns: repeat(
-        var(--mod-superpins-essentials-grid-count),
-        minmax(var(--min-essentials-width-wrap), auto)
-      ) !important;
+  @media (-moz-pref("zen.view.sidebar-expanded")) {
+    #zen-essentials .zen-essentials-container {
+      --superpins-essential-cell: var(--min-essentials-width-wrap, 50px);
+
+      @media (-moz-pref("uc.essentials.grid-count")) {
+        --superpins-essential-cell: max(
+          var(--min-essentials-width-wrap, 50px),
+          (100% + var(--essentials-gap, 4px)) /
+            max(1, var(--mod-superpins-essentials-grid-count, 1)) -
+            var(--essentials-gap, 4px)
+        );
+
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(min(100%, var(--superpins-essential-cell)), 1fr)
+        ) !important;
+      }
+
+      @media (-moz-pref("uc.essentials.auto-grow")) {
+        display: flex !important;
+        flex-flow: row wrap !important;
+
+        & > :is(.tabbrowser-tab[zen-essential], [zen-drag-placeholder]) {
+          width: auto !important;
+          min-width: 0 !important;
+          flex: 1 1 var(--superpins-essential-cell) !important;
+        }
+      }
     }
   }
 
-  /* Make Essentials auto-grow to span full width of a row */
-  @media (-moz-pref("uc.essentials.auto-grow")) and (-moz-pref("zen.view.sidebar-expanded")) {
-    .tabbrowser-tab[zen-essential="true"] {
-      width: auto !important;
-      min-width: var(--min-essentials-width-wrap) !important;
-      flex: 1 1 auto !important;
-    }
+  /* Keep the workspace sized to the available area as Essentials move.
+   * Changing its containing block live breaks Gecko anchors into the tab list. */
+  #tabbrowser-arrowscrollbox {
+    position: relative !important;
+  }
 
-    @media (-moz-pref("uc.essentials.grid-count")) {
-      /* For auto-grow with grid-count. must use +1 to fix a bug */
-      .tabbrowser-tab[zen-essential="true"] {
-        width: calc(
-          100% / (var(--mod-superpins-essentials-grid-count) + 1)
-        ) !important;
-      }
-    }
-
-    .zen-essentials-container {
-      display: flex !important;
-      flex-flow: wrap row !important;
-      width: 100% !important;
-
-      &[data-hack-type="1"] .tabbrowser-tab {
-        min-width: max(30%, var(--min-essentials-width-wrap)) !important;
-        max-width: auto;
-      }
-
-      &[data-hack-type="2"] .tabbrowser-tab {
-        min-width: max(23%, var(--min-essentials-width-wrap)) !important;
-        max-width: 1fr;
-      }
-
-      &[data-hack-type="3"] .tabbrowser-tab {
-        min-width: max(25%, 48px) !important;
-        max-width: 1fr;
-      }
-    }
-
-    #navigator-toolbox {
-      min-width: min-content !important;
-    }
+  #tabbrowser-arrowscrollbox > zen-workspace {
+    width: 100% !important;
   }
 
   /* Puts Essentials at the bottom */
   @media (-moz-pref("uc.essentials.position", "bottom")) {
-    #navigator-toolbox:not(:has(#zen-drag-indicator)) {
-      #tabbrowser-arrowscrollbox {
-        position: relative !important;
-        overflow-x: hidden !important;
-      }
-
-      .zen-essentials-container {
+    #navigator-toolbox {
+      .zen-essentials-container:not([hidden="true"]) {
         position: relative !important;
         margin-top: auto !important;
         padding-top: 8px !important;
@@ -455,10 +496,14 @@
       #zen-essentials {
         order: 999 !important;
         margin-bottom: 5px;
+
+        @media not (-moz-pref("zen.view.sidebar-expanded")) {
+          min-width: 0 !important;
+          width: 100% !important;
+        }
       }
 
       #tabbrowser-arrowscrollbox > zen-workspace {
-        width: 100% !important;
         padding-top: 0 !important;
       }
 
@@ -466,13 +511,6 @@
         min-width: 100% !important;
         width: 100% !important;
       }
-    }
-  }
-
-  @media (-moz-pref("uc.essentials.position", "bottom")) and (-moz-pref("zen.workspaces.indicator-position", "bottom")) {
-    .zen-current-workspace-indicator {
-      margin-bottom: -10px;
-      margin-right: 0.5px;
     }
   }
 
@@ -519,7 +557,7 @@
       /* background color when selected
        * folder selection doesn't work in the same way
        */
-      .tabbrowser-tab[pinned][selected="true"] .tab-stack .tab-background,
+      .tabbrowser-tab[pinned][selected] .tab-stack .tab-background,
       .tabbrowser-tab[pinned][multiselected="true"] .tab-stack .tab-background {
         background-color: color-mix(
           in srgb,
@@ -529,7 +567,7 @@
       }
 
       /* background color when selected and hovering */
-      .tabbrowser-tab[pinned][selected="true"]:hover .tab-stack .tab-background,
+      .tabbrowser-tab[pinned][selected]:hover .tab-stack .tab-background,
       .tabbrowser-tab[pinned][multiselected="true"]:hover
         .tab-stack
         .tab-background {
@@ -585,77 +623,40 @@
     }
   }
 
-  /* Let pinned tabs have the same selected styling as essentials */
-  @media (-moz-pref("uc.pins.essentials-layout")) {
-    /* Specific query to overwrite previous one */
-    .zen-workspace-pinned-tabs-section:not(
-        :has(
-          [zen-dragtarget],
-          zen-folder .tab-group-label-container[zen-dragtarget]
-        )
-      ):has(> :nth-child(3)) {
-      @media (-moz-pref("uc.essentials.width")) {
-        grid-template-columns: repeat(
-          auto-fit,
-          minmax(var(--min-essentials-width-wrap), auto)
-        ) !important;
-
-        & > .tabbrowser-tab {
-          min-width: var(--min-essentials-width-wrap) !important;
-        }
-      }
-
-      @media (-moz-pref("uc.essentials.gap")) {
-        gap: var(--essentials-gap) var(--essentials-gap) !important;
-      }
-    }
-
-    @media (-moz-pref("uc.pins.grid-count")) {
-      .zen-workspace-pinned-tabs-section {
-        grid-template-columns: repeat(
-          var(auto-fit, --mod-superpins-pins-grid-count),
-          minmax(var(--min-essentials-width-wrap), auto)
-        ) !important;
-      }
-    }
-  }
-
-  /* pins height */
-  :root {
-    --pins-height: var(--tab-min-height);
-  }
-
   @media (-moz-pref("uc.pinned.height", "small")) {
-    :root {
-      --pins-height: 40px;
+    #tabbrowser-tabs {
+      --superpins-height: 40px;
     }
   }
 
   @media (-moz-pref("uc.pinned.height", "normal")) {
-    :root {
-      --pins-height: 50px;
+    #tabbrowser-tabs {
+      --superpins-height: 50px;
     }
   }
 
   @media (-moz-pref("uc.pinned.height", "large")) {
-    :root {
-      --pins-height: 60px;
+    #tabbrowser-tabs {
+      --superpins-height: 60px;
     }
   }
 
   @media (-moz-pref("uc.pinned.height")) {
     .zen-workspace-pinned-tabs-section .tabbrowser-tab {
-      height: var(--pins-height);
+      height: var(--superpins-height);
     }
   }
 
   @media (-moz-pref("uc.essentials.same-height")) {
-    .tabbrowser-tab[zen-essential] {
-      height: var(--pins-height) !important;
-    }
+    :is(
+      .tabbrowser-tab[zen-essential],
+      .zen-essentials-container > [zen-drag-placeholder]
+    ) {
+      --tab-min-height: calc(
+        var(--superpins-height) - 2 * var(--tab-margin-block, 2px)
+      );
 
-    .tabbrowser-tab[zen-essential] .tab-background {
-      min-height: var(--pins-height) !important;
+      height: var(--superpins-height) !important;
     }
   }
 
@@ -801,6 +802,15 @@
       overflow-y: auto !important;
     }
 
+    #tabbrowser-arrowscrollbox
+      .zen-workspace-pinned-tabs-section
+      > .space-fake-collapsible-start {
+      --superpins-fold: 1;
+
+      position: absolute;
+      visibility: hidden;
+    }
+
     #tabbrowser-arrowscrollbox .zen-workspace-normal-tabs-section {
       flex: 1 1 0;
 
@@ -824,83 +834,61 @@
         zen-folder .tab-group-label-container[zen-dragtarget]
       )
     ) {
-      .tabbrowser-tab[pinned][selected="true"] .tab-stack .tab-background {
+      .tabbrowser-tab[pinned][selected] .tab-stack .tab-background {
         background-color: var(--mod-superpins-pins-active-bg) !important;
         opacity: 1 !important;
       }
 
-      .tabbrowser-tab[pinned][selected="true"]:hover
-        .tab-stack
-        .tab-background {
+      .tabbrowser-tab[pinned][selected]:hover .tab-stack .tab-background {
         opacity: 0.8 !important;
         background-color: var(--mod-superpins-pins-active-bg) !important;
       }
     }
   }
 
-  @media (-moz-pref("zen.workspaces.indicator-name-center")) {
-    .zen-current-workspace-indicator-stack {
-      position: absolute;
-    }
-
+  @media (-moz-pref("zen.workspaces.indicator-name-center")) and (-moz-pref("zen.view.sidebar-expanded")) {
+    /* Leave both the workspace icon and the actions button clickable. */
     .zen-current-workspace-indicator-name {
       position: absolute;
-      transform: translateX(-50%);
-      left: 50%;
+      inset-inline: var(--zen-workspace-indicator-height, 44px);
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zen-current-workspace-indicator .zen-workspaces-actions:dir(rtl) {
+      margin-left: 0 !important;
+      margin-right: auto !important;
     }
   }
 
-  @media (-moz-pref("zen.workspaces.indicator-position", "top")),
-    (-moz-pref("zen.workspaces.indicator-position", "bottom")) {
-    .zen-current-workspace-indicator {
-      position: fixed !important;
-
-      &::before {
-        width: calc(100% - var(--zen-toolbox-padding) * 2.6) !important;
-      }
-    }
-
-    .zen-workspaces-actions {
-      padding: 0 2px !important;
-    }
-
-    .zen-workspace-pinned-tabs-section {
-      margin-top: 4px !important;
-    }
-
-    #zen-essentials {
-      margin-bottom: 5px;
-    }
-  }
-
-  @media (-moz-pref("zen.workspaces.indicator-position", "top")) {
-    zen-workspace {
-      overflow: visible !important;
-      padding-bottom: 50px !important;
-    }
-
-    #zen-essentials {
-      margin-top: 48px;
-    }
-
-    .zen-current-workspace-indicator {
-      top: -48px;
-    }
-  }
-
+  /* The indicator is a child of each workspace. Leave it in the column
+   * when putting it below the tabs, or when Essentials are at the bottom. */
   @media (-moz-pref("zen.workspaces.indicator-position", "bottom")) {
-    .workspace-arrowscrollbox {
-      margin-bottom: 48px !important;
+    zen-workspace > .zen-current-workspace-indicator {
+      order: 1;
+      margin-top: auto;
+    }
+  }
+
+  @media (-moz-pref("zen.workspaces.indicator-position", "top")) and (-moz-pref("zen.workspaces.show-workspace-indicator")) and (not (-moz-pref("uc.essentials.position", "bottom"))) {
+    #zen-essentials .zen-essentials-container:not([hidden="true"]) {
+      top: var(--zen-workspace-indicator-height);
     }
 
-    .zen-current-workspace-indicator {
-      bottom: 5px;
+    zen-workspace > .zen-current-workspace-indicator {
+      position: absolute !important;
+      top: 0;
+    }
+
+    zen-workspace > .workspace-arrowscrollbox {
+      margin-top: var(--zen-workspace-indicator-height);
     }
   }
 
   @media (-moz-pref("uc.remove-sidebar-scrollbar")) {
     #tabbrowser-arrowscrollbox .zen-workspace-pinned-tabs-section,
-    scrollbox:nth-child(5),
+    #zen-essentials .zen-essentials-container,
     #tabbrowser-arrowscrollbox .zen-workspace-normal-tabs-section {
       scrollbar-width: none !important;
     }
@@ -912,29 +900,36 @@
       visibility: visible !important;
     }
 
-    .zen-workspace-pinned-tabs-section {
-      display: flex !important;
-      flex-direction: column;
-    }
-
     :root[zen-single-toolbar="true"] #nav-bar {
       margin-bottom: 8px !important; /* Adjust gap between urlbar and extensions */
     }
 
     /* Pinned extensions */
     #TabsToolbar-customization-target {
-      display: flex !important;
-      flex-flow: row wrap !important;
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 36px), 1fr));
+      grid-auto-rows: auto;
+      min-height: 0 !important;
+      height: 100% !important;
+      contain: size;
+      overflow: hidden auto !important;
+      scrollbar-width: thin;
       gap: calc(var(--zen-toolbox-padding) - 3px) !important;
 
       #tabbrowser-tabs {
-        min-width: 100% !important;
-        height: calc(100% - 27px) !important;
-        transform: translateY(-1px);
+        min-width: 0 !important;
+
+        /* When toolbar buttons need most of a short sidebar, scroll
+         * the toolbar instead of collapsing the tabs out of reach. */
+        min-height: 286px !important;
+        grid-column: 1 / -1;
+        height: auto !important;
+        contain: size;
+        contain-intrinsic-block-size: 100vh;
       }
 
-      #Zen-tabs-wrapper {
-        max-height: 700px !important;
+      #zen-media-controls-toolbar {
+        grid-column: 1 / -1;
       }
 
       .unified-extensions-item-action-button {
@@ -947,7 +942,7 @@
         border-bottom: 0 !important;
         padding: 0 !important;
         height: 32px !important;
-        width: 32px !important;
+        width: auto !important;
         flex-grow: 1 !important;
         order: -1 !important;
         background-color: var(--zen-toolbar-element-bg) !important;
@@ -968,7 +963,7 @@
         ),
       > toolbaritem:not(#sort-button, #clear-button) {
         height: 32px !important;
-        width: 32px !important;
+        width: auto !important;
         flex-grow: 1 !important;
         padding: 0 !important;
 

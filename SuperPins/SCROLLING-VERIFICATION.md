@@ -33,7 +33,7 @@ still handles selection, grouping and dropping. The module shares its input
 listeners with the corresponding New Tab Button repair and removes them when
 the last mod using them unloads.
 
-The existing SuperPins settings and orientation script are preserved. The fix
+Existing SuperPins settings are preserved. The fix
 also respects scrollbar hiding and handles legacy grid layout's important
 overflow rule. It changes no saved tabs, titles, folders or preferences. Both
 the stylesheet and the script are needed, so Sine must be allowed to run the
@@ -53,33 +53,13 @@ both last tabs could be reached. The automated pointer test did not produce
 native drop events even without the mods, so it is not counted as a passing
 drag test.
 
-A temporary trial in the everyday profile also restored access to the ordinary
-tabs. All 61 tab identities and the checked folder/preference state were
-preserved, and the user confirmed the behavior was correct. That was an
-in-memory trial; the published package has not been permanently installed there.
-
 The generated package was then checked in the disposable profile for the
 screenshots above. A separate legacy-grid check caught an overflow conflict:
 before correcting it, wheel input did not scroll the pinned section; afterward
 it scrolled by 292 px, while the ordinary section kept its 80 px viewport. The
 first and last tabs in both sections remained reachable.
 
-To build the module and run its input/lifecycle tests:
-
-```sh
-bun install --frozen-lockfile
-bun run build
-node --test test-superpins.mjs
-```
-
-The Bun 1.3.12 build, all 12 Node tests, ESLint, the changed CSS's Stylelint
-check, formatting checks and the new module's strict TypeScript check pass.
-Repository-wide `tsc --noEmit` still reports three existing errors in
-`scripts/build.ts`, where `entry.split(sep)[0]` can be undefined. The build script
-is unchanged. The Node tests check module behavior; they do not simulate Gecko
-layout.
-
-### 1.7.4: dragging tabs upward in the ordinary list
+### Dragging ordinary tabs upward since 1.7.4
 
 Zen only auto-scrolls a drag over its hidden scroll buttons, so dragging tabs
 upward stopped at the top of the visible ordinary list; the pointer then
@@ -98,12 +78,49 @@ list scrolled to 1500 px, 600 ms of synthetic `dragover` scrolled the list:
 | SuperPins 1.7.3 + New Tab 1.0.6 | 0      | 929      | 176      | 970         |
 | SuperPins 1.7.4 + New Tab 1.0.5 | 0      | 918      | 174      | 985         |
 
-All 15 Node tests pass. The feel of a real mouse drag has not been measured.
+## Checking 1.7.5 on Zen 1.26b
 
-Two limits matter here. An Essentials grid that is taller than the available
-window is a separate problem. Also, Even Better New Tab Button 1.0.3's sticky
-rules can cause the same collapse independently, so that mod needs its own fix
-when both are installed. The native-only fixture did not reproduce this defect.
+Essentials now scroll within the space left for them. In a short window, the
+divider and Clear button, a sticky New Tab button and the workspace name all
+need room alongside the two tab lists. A pin grid has another constraint.
+Zen slides a column up by giving the first item a negative margin. That
+doesn't move a grid. The script uses the timing of that native animation to
+fold the grid by height, leaving Zen in charge of the selection. The same
+rule applies to the independently scrolling pinned list, which can be much
+taller than the window.
+
+Build the two scripts from the repository root and run the input and
+lifecycle tests with Bun and Node.
+
+```sh
+bun install --frozen-lockfile
+bun run build
+node --test test-superpins.mjs
+```
+
+For the layout test, follow the [Linux Zen setup](https://github.com/YiftahCooper/Zen-Mods/tree/main/development/tools)
+in a checkout of Zen-Mods. Point `ZENSHOT_TOOLS` at its `development/tools`
+folder and `ZENPROBE_ZEN` at the unpacked Zen 1.26b executable.
+The test also uses that checkout's Xvfb and xdotool helpers. Use a
+free private display. The example uses the default display of the helper.
+
+```sh
+python3 test-superpins-native.py
+python3 test-superpins-native.py --folders
+```
+
+Use `--capture` on the standalone test to regenerate the README image. Both
+tests create a disposable profile with local example pages, move the pointer
+over the icons, click them, check heights during folding, resize the window
+and reload Sine. The second test enables Better Zen Folders and checks that
+clicking the middle of an icon selects the tab and preserves its saved address.
+A separate drag test moved a tab into and out of bottom Essentials. Tests
+also covered two workspaces with different Essentials, the Clear button and
+Even Better New Tab Button 1.0.13.
+
+The SuperPins TypeScript sources pass strict checking. A repository-wide
+`tsc --noEmit` also checks the shared build script, which has three existing
+errors where `entry.split(sep)[0]` can be undefined.
 
 ## Using the fork and rolling back
 
