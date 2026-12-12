@@ -304,12 +304,12 @@ test("the row just above the list scrolls it up and stops at the top", () => {
   assert.equal(f.frames.size, 0);
 });
 
-test("a version 3 copy takes over a version 2 copy and keeps both owners", () => {
+test("a version 4 copy takes over a version 3 copy and keeps both owners", () => {
   const f = fixture();
   const oldOwners = new Map([[{}, { matches: true }]]);
   let oldListening = true;
   const old = {
-    version: 2,
+    version: 3,
     owners: oldOwners,
     release(owner) {
       oldOwners.delete(owner);
@@ -325,7 +325,7 @@ test("a version 3 copy takes over a version 2 copy and keeps both owners", () =>
   f.load();
   const shared = f.win.__zenSectionScrollRepair;
   assert.notEqual(shared, old);
-  assert.equal(shared.version, 3);
+  assert.equal(shared.version, 4);
   assert.equal(oldListening, false);
   assert.equal(shared.owners.size, 2);
   old.release(oldOwner);
@@ -354,9 +354,46 @@ test("a distant return to a folder after closing a tab respects reduced motion",
   assert.equal(f.tab.behavior, "instant");
   f.win.gReduceMotion = false;
   f.tab.group = null;
+  f.tab.pinned = true;
+  select();
+  f.frame();
+  assert.equal(f.tab.behavior, "smooth");
+  f.tab.pinned = false;
   select();
   f.frame();
   assert.equal(f.tab.behavior, "instant");
+});
+
+test("a folded selection waits for its height animation and respects cancellation, selection and unload", async () => {
+  for (const outcome of ["finish", "cancel", "switch", "unload", "focus"]) {
+    const f = fixture();
+    f.load();
+    // A collapsed outer folder can hide the tab of an open inner folder.
+    f.tab.group = { localName: "zen-folder", collapsed: false };
+    const motion = Promise.withResolvers();
+    f.tab.getAnimations = () => [
+      {
+        effect: { getKeyframes: () => [{ height: "0px" }] },
+        finished: motion.promise,
+      },
+    ];
+    f.fire("TabSelect");
+    f.frame();
+    assert.equal(f.tab.revealed, 0);
+    if (outcome === "focus") {
+      const neighbor = { ...f.tab, group: null };
+      f.fire("focusin", { target: { closest: () => neighbor } });
+      f.frame();
+      assert.equal(neighbor.revealed, 1);
+    }
+    if (outcome === "switch") f.browser.selectedTab = {};
+    if (outcome === "unload") f.unloads.at(-1)();
+    if (outcome === "cancel") motion.reject(new Error("replaced"));
+    else motion.resolve();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(f.tab.revealed, outcome === "finish" ? 1 : 0);
+    if (outcome === "finish") assert.equal(f.tab.behavior, "smooth");
+  }
 });
 
 test("only a current confirmed address reveals a reused blank tab", () => {

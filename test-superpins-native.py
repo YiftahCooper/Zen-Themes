@@ -127,7 +127,7 @@ def run(screen, z, base, capture, folders):
         print("PASS", name, flush=True)
 
     check("loaded once", """document.querySelectorAll('#superpins-slot-sizing').length === 1
-      && !!window.__superPinsOrientation && window.__zenSectionScrollRepair?.version >= 3""")
+      && !!window.__superPinsOrientation && window.__zenSectionScrollRepair?.version >= 4""")
     check("Essential grid", "T.ess.every(t=>hit(t) && rect(t).y === rect(T.ess[0]).y)")
     check("pin grid", "T.pins.every(hit) && rect(T.pins[0]).width > 60 && rect(T.pins[0]).width < 95")
     check("full-width folder", "T.inner.every(t => rect(t.querySelector('.tab-label-container')).width > 90)")

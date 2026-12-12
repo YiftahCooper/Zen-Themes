@@ -18,10 +18,10 @@
   "readme": "https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/README.md",
   "image": "https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/images/grid.png",
   "author": "CosmoCreeper",
-  "version": "1.7.5",
+  "version": "1.7.6",
   "preferences": "preferences.json",
   "tags": ["tabs"],
   "createdAt": "2024-08-28",
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-12T23:33:53Z",
   "fork": ["zen"]
 }

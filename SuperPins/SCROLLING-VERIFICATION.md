@@ -78,6 +78,20 @@ list scrolled to 1500 px, 600 ms of synthetic `dragover` scrolled the list:
 | SuperPins 1.7.3 + New Tab 1.0.6 | 0      | 929      | 176      | 970         |
 | SuperPins 1.7.4 + New Tab 1.0.5 | 0      | 918      | 174      | 985         |
 
+## Checking 1.7.6 on Zen 1.26b
+
+To test keyboard selection, select a tab in a short folder, then one near the
+end of a second folder containing 52 tabs. Collapse the first folder and press
+Ctrl+Tab. Once its selected tab appears, the whole row must be visible. Repeat
+with an open subfolder inside the first folder. Both cases passed in disposable
+Linux Zen with SuperPins alone and alongside Better Zen Folders and Even Better
+New Tab Button. The older scrolling code checked the row when its height was
+still zero.
+
+To test closing a tab, return to the end of the long folder after visiting a pin
+above it. Press Ctrl+W with most-recently-used selection enabled. The pin came
+back into view smoothly, or immediately with Reduced Motion enabled.
+
 ## Checking 1.7.5 on Zen 1.26b
 
 Essentials now scroll within the space left for them. In a short window, the

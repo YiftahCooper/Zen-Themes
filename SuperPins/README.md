@@ -1,7 +1,7 @@
 # SuperPins
 
 Fit more tabs in Zen’s sidebar and choose what stays in sight while you scroll.
-Version 1.7.5 of this fork keeps the SuperPins settings and adds fixes for Zen 1.26b.
+Version 1.7.6 of this fork keeps the SuperPins settings and adds fixes for Zen 1.26b.
 
 ## Try it
 
@@ -15,7 +15,9 @@ To get this layout, turn on **Show pinned tabs as an icon grid** and **Keep tab
 titles inside folders**. Choose Thin Essentials and limit them to four per row.
 Limit pins to three per row, stretch them to fill each row and turn on their
 background. For a long folder, turn on **Keep pinned tabs at the top when scrolling**. Scroll over the
-pins or over ordinary tabs to move just that list.
+pins or over ordinary tabs to move just that list. Ctrl+Tab brings the chosen
+tab into view, even inside a closed folder. If closing a tab takes you back
+to a distant pin, the list scrolls smoothly unless Reduced Motion is on.
 
 ## Install
 
