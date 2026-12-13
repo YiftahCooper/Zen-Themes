@@ -1,6 +1,8 @@
 # Zen Themes
 
-SuperPins is available through [Sine](https://github.com/CosmoCreeper/Sine) if you want to stay up-to-date, regardless of unmerged theme store pull requests.
+For this fork, see the [SuperPins guide](SuperPins/) for screenshots, settings and the Sine install link. The Zen store link below points to the original project.
+
+## Original themes
 
 A personal collection of my CSS Themes 🎨 for the [Zen Browser](https://zen-browser.app/).
 

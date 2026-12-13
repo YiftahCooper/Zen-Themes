@@ -5,7 +5,8 @@
   "homepage": "https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins",
   "supportsUnload": true,
   "style": {
-    "chrome": "chrome.css"
+    "chrome": "chrome.css",
+    "content": "settings.css"
   },
   "scripts": {
     "dist/section-scrolling.uc.mjs": {
@@ -18,10 +19,10 @@
   "readme": "https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/README.md",
   "image": "https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/images/grid.png",
   "author": "CosmoCreeper",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "preferences": "preferences.json",
   "tags": ["tabs"],
   "createdAt": "2024-08-28",
-  "updatedAt": "2026-12-12T23:33:53Z",
+  "updatedAt": "2026-12-13T08:23:54Z",
   "fork": ["zen"]
 }

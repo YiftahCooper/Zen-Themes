@@ -1,73 +1,118 @@
 # SuperPins
 
-Fit more tabs in Zen’s sidebar and choose what stays in sight while you scroll.
-Version 1.7.6 of this fork keeps the SuperPins settings and adds fixes for Zen 1.26b.
+Fit more pinned tabs in Zen’s sidebar, keep titles inside folders and scroll
+a long list of pins without losing sight of your other tabs.
 
-## Try it
+## Turn pinned tabs into an icon grid
 
-**Essentials** are the shortcuts at the top of the sidebar. **Pinned tabs**
-belong to a workspace. In this example four Essentials sit above the workspace
-name, six pins share two rows, and tabs inside a folder still have titles.
+The four shortcuts at the top are **Essentials** (tabs you can use across
+Spaces). Below the Space name are six pinned tabs that belong to this Space.
+The **Weekend trips** folder still shows each tab’s title.
 
-![Four Essentials above Space, two rows of three pinned icons and a Weekend trips folder with three titled tabs](https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/images/grid.png)
+![Four Essentials, two rows of three pinned icons and three named tabs in Weekend trips](https://raw.githubusercontent.com/YiftahCooper/Zen-Themes/main/SuperPins/images/grid.png)
 
-To get this layout, turn on **Show pinned tabs as an icon grid** and **Keep tab
-titles inside folders**. Choose Thin Essentials and limit them to four per row.
-Limit pins to three per row, stretch them to fill each row and turn on their
-background. For a long folder, turn on **Keep pinned tabs at the top when scrolling**. Scroll over the
-pins or over ordinary tabs to move just that list. Ctrl+Tab brings the chosen
-tab into view, even inside a closed folder. If closing a tab takes you back
-to a distant pin, the list scrolls smoothly unless Reduced Motion is on.
+To get this layout, open **Settings → More settings → Sine Mods** and
+click the gear on **SuperPins**.
+
+1. Under **Pinned Tabs**, turn on **Show Pinned Tabs as an Icon Grid** and
+   **Keep Titles in Folders**.
+2. Turn on **Limit Icons per Row in the Grid** and set **Maximum Pinned Tabs
+   per Row** to **3**. Turn on **Stretch Icons to Fill Each Row**.
+3. Under **Essentials**, set **Width of Each Essential** to **Thin**. Turn on
+   **Limit Essentials per Row** and set **Maximum Essentials per Row** to **4**.
+4. Under **Borders and Backgrounds**, turn on **Add a Background to Each Pinned Tab**.
+
+Click an icon to select the tab. The speaker in the corner controls sound.
+Right-click to close or rename a pin. It gets a full row while you edit its
+name. If you use [Better Zen Folders](https://github.com/YiftahCooper/Zen-Mods/tree/main/better-zen-folders),
+its saved-address button appears on full-width rows.
+
+## Hide the Clear button
+
+**Clear** is Zen’s button for closing unpinned tabs in the current Space.
+It appears on the divider when you point at the sidebar.
+
+| Clear and divider                                       | Divider only                                     | Both hidden                                                   |
+| ------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------- |
+| ![Clear at the right end of the line](images/clear.png) | ![A line without Clear](images/divider-only.png) | ![New Tab directly below the last pin](images/no-divider.png) |
+
+Open **SuperPins → Divider and Clear** at the top of the settings.
+
+![The divider set to Never with the bottom switch off, hiding the whole row](images/divider-settings.png)
+
+- **Hide both.** Set **Show Divider Above Unpinned Tabs** to **Never** and
+  leave **Show It at the Bottom Instead** off.
+- **Keep just the line.** Leave the divider visible and turn off **Show Clear
+  on the Divider**. This changes Zen’s own `zen.view.show-clear-tabs-button`
+  setting. It stays off even if you disable SuperPins.
+- **Move the line to the bottom.** Choose **Never** and turn on **Show It at
+  the Bottom Instead**. The Clear switch works there too.
+
+**Zen Default** lets Zen decide when the line appears. **With Pinned Tabs**
+shows it above the unpinned tabs only when the Space has pins or folders.
+**With Pins or Essentials** also counts Essentials. The bottom switch applies
+whenever either choice would hide the line.
+
+## Scroll pins and ordinary tabs separately
+
+Turn on **Scrolling and Startup → Scroll Pins Separately**. When a folder grows
+taller than the sidebar, point at the pins to scroll them. Point at the
+ordinary tabs below to scroll those instead. You can still use the wheel
+if you turn on **Hide the Sidebar Scrollbar**.
+
+**Ctrl+Tab** brings the selected tab into view, even inside a closed folder.
+If closing a tab takes you back to a distant pin, the list scrolls smoothly
+unless you use reduced motion.
+
+## Other settings
+
+The Clear switch starts on. Other switches start off except where noted. Settings you’ve already changed
+in Zen or another version of SuperPins keep their values.
+
+### Essentials and pins
+
+- **Essentials** start at the top. Move them to the bottom, match their height
+  to pins, stretch short rows, make corners squarer or choose a transparent
+  background for idle tabs.
+- **Width and gap** both start at **Normal**. Choose **Thin** or **Wide**
+  to fit more or fewer Essentials in a row. Pick **Small** or **Big** for the
+  gap. The pin grid can use the same width and gap.
+- **Row limits** start off. Each number starts at **1**. Enter a whole number
+  for each limit you enable. Narrow sidebars fit fewer icons. A collapsed
+  sidebar shows one per row.
+- **Borders and backgrounds** follow Zen until you change them. You can add
+  borders around Essentials, pins and ordinary tabs separately. For a selected
+  pin, turn on the custom background and enter a colour such as `#4677a1`.
+- **Hover animations** for pins and Essentials have separate switches. Each
+  duration starts at `100ms` (one tenth of a second).
+
+### Sidebar and startup
+
+- **Show the Space Name and Menu** starts on. Centre the name, move it to the top
+  or bottom, or hide it. You can also arrange buttons added to the tabs
+  toolbar in rows above the tabs.
+- **Sizes** start at Zen’s defaults. Adjust the pin height, tab icons,
+  workspace icons and the current workspace’s icon separately.
+- **Unloaded tabs** (pages that aren’t in memory) start without extra marking.
+  Dim their icons, text or both, or put a line through the title.
+- **Load Pinned Tabs When Selected** follows Zen’s existing startup
+  setting. It was on in a fresh Zen 1.26b profile. Changes take effect the
+  next time Zen starts.
+
+SuperPins 1.7.7 was tested with Sine on Zen 1.26b in fresh Linux profiles.
 
 ## Install
 
-In **Settings → More settings → Sine Mods**, open the gear by the install box.
-Turn on **Enable installing JS from unofficial sources** for this install.
-Paste this folder URL and choose **Install**.
+Use the [Zen Mods installation guide](https://github.com/YiftahCooper/Zen-Mods#installation)
+with this folder URL. Turn on **Enable installing JS from unofficial sources**
+in Sine. This fork shares the original SuperPins ID, so use only one copy.
 
 ```text
 https://github.com/YiftahCooper/Zen-Themes/tree/main/SuperPins
 ```
 
-Use the gear on the SuperPins card to change settings. If you already have
-SuperPins, use just one copy. This fork shares the original mod’s ID.
-[More about installing with Sine](https://github.com/YiftahCooper/Zen-Mods#installation).
-
-## Settings
-
-New switches start off unless noted. Settings you already changed in Zen or in
-another version of SuperPins keep their current values.
-
-- **Essentials** start at the top with Normal width and gap. Choose Thin or Wide
-  to change how soon they wrap. Move them to the bottom, match the pin height,
-  stretch a short row, use less rounded corners or make idle backgrounds clear.
-- **Pinned tabs** start as rows with titles. The icon grid can use the Essentials
-  width and gap, stretch short rows and keep titles in folders. Click a tile to
-  select it. The speaker in the corner controls sound. Use the right-click menu
-  to close or rename a pin. A pin gets a full row while you edit its name.
-  Better Zen Folders’ saved-address button stays on full-width rows.
-- **Column limits** are separate for Essentials and the pin grid. Turn a limit
-  on and enter a whole number (initially 1). Narrow spaces fit fewer icons.
-  A collapsed sidebar shows one per row.
-- **Color and size** follow Zen until changed. Adjust pin height, tab icons,
-  workspace icons and the current workspace icon separately. Add borders to any
-  of the three lists, shade pins, or give the selected pin a CSS color such as
-  `#4677a1`. Pins and Essentials have separate hover animations, each set to
-  `100ms` when enabled.
-- **Workspace and scrolling** keep Zen’s workspace label visible by default.
-  Center it, move it to the top or bottom, or hide it. You can scroll pins
-  separately, hide scrollbars and arrange buttons added to the tabs toolbar in
-  rows. If a grid fills the available space, scroll inside it.
-- **Divider and Clear** follow Zen by default. Show them above ordinary tabs
-  only when you have pins, when you have pins or Essentials, or never. A
-  separate switch puts them at the bottom when they would be hidden.
-  **Clear** closes ordinary tabs in the workspace.
-- **Unloaded tabs** can have a line through their titles, dimmer icons, dimmer
-  text or both. Loading pinned tabs only when selected uses Zen’s existing
-  session restore setting and affects the next startup.
-
-Tested in disposable Linux profiles on Zen 1.26b with Sine. The JavaScript is
-needed for scrolling and grid changes. [Checks and rollback](SCROLLING-VERIFICATION.md).
+## Credits and licence
 
 Based on [SuperPins by CosmoCreeper](https://github.com/CosmoCreeper/Zen-Themes/tree/main/SuperPins),
 with thanks to [JLBlk](https://github.com/JLBlk) and [gabry-ts](https://github.com/gabry-ts).
+[Licence](../LICENSE) · [Testing and rollback](SCROLLING-VERIFICATION.md)

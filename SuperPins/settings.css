@@ -1,0 +1,65 @@
+/* Limit these rules to this mod's Sine panel. */
+/* stylelint-disable-next-line at-rule-no-vendor-prefix -- Scope this userContent sheet to Zen settings. */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings") {
+  [mod-id="ad97bb70-0066-4e42-9b5f-173a5e42c6fc"] {
+    .sineItemPreferenceDialog {
+      box-sizing: border-box !important;
+      width: min(696px, 100vw - 32px) !important;
+      min-width: 0 !important;
+    }
+
+    .sineItemPreferenceDialogTopBar {
+      flex-wrap: wrap;
+    }
+
+    .sineItemPreferenceDialogContent {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    .sineItemPreferenceDialogContent > * {
+      box-sizing: border-box;
+      min-width: 0;
+      margin-inline: 0 !important;
+      padding-inline: 0 !important;
+    }
+
+    .sineItemPreferenceDialogContent > vbox:has(hr) {
+      padding: 16px 0 8px !important;
+    }
+
+    .sineItemPreferenceDialogContent > vbox:has(hr):first-child {
+      padding-top: 4px !important;
+    }
+
+    .sineItemPreferenceDialogContent hr {
+      display: none;
+    }
+
+    .separator-label {
+      position: static !important;
+      transform: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      color: inherit !important;
+      background: transparent !important;
+      font-size: 1.15em;
+      font-weight: 600;
+    }
+
+    .sineItemPreferenceLabel {
+      overflow-wrap: anywhere;
+    }
+
+    .sineItemPreferenceDialogContent hbox:not(.sineItemPreferenceCheckbox) {
+      flex-wrap: wrap;
+      row-gap: 4px;
+      padding-block: 4px !important;
+    }
+
+    .sineItemPreferenceDialogContent :is(input, menulist) {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+}

@@ -1,7 +1,132 @@
 [
   {
+    "type": "separator",
+    "label": "Divider and Clear"
+  },
+  {
+    "property": "uc.tabs.show-separator",
+    "label": "Show Divider Above Unpinned Tabs\nTo hide both, choose Never and leave the bottom switch off.",
+    "type": "dropdown",
+    "placeholder": "Zen Default",
+    "options": [
+      {
+        "label": "Never",
+        "value": "never"
+      },
+      {
+        "label": "With Pinned Tabs",
+        "value": "pinned-shown"
+      },
+      {
+        "label": "With Pins or Essentials",
+        "value": "essentials-shown"
+      }
+    ]
+  },
+  {
+    "property": "uc.pins.separator-at-bottom",
+    "label": "Show It at the Bottom Instead\nOnly when the divider would be hidden above the tabs.",
+    "type": "checkbox"
+  },
+  {
+    "property": "zen.view.show-clear-tabs-button",
+    "type": "checkbox",
+    "defaultValue": true,
+    "label": "Show Clear on the Divider\nClear closes unpinned tabs in this Space. Turn off to keep just the line."
+  },
+  {
+    "type": "separator",
+    "label": "Pinned Tabs"
+  },
+  {
+    "property": "uc.pins.legacy-layout",
+    "label": "Show Pinned Tabs as an Icon Grid\nIn the expanded sidebar, replace titles with rows of icons.",
+    "type": "checkbox"
+  },
+  {
+    "property": "uc.pins.full-width-folders",
+    "label": "Keep Titles in Folders\nShow full rows inside folders even when the grid is on.",
+    "type": "checkbox"
+  },
+  {
+    "property": "uc.pins.grid-count",
+    "label": "Limit Icons per Row in the Grid",
+    "type": "checkbox"
+  },
+  {
+    "property": "mod.superpins.pins.grid-count",
+    "label": "Maximum Pinned Tabs per Row\nEnter a whole number with the limit on.",
+    "type": "string",
+    "defaultValue": "1"
+  },
+  {
+    "property": "uc.pins.auto-grow",
+    "label": "Stretch Icons to Fill Each Row",
+    "type": "checkbox"
+  },
+  {
+    "property": "uc.pins.essentials-layout",
+    "label": "Use the Width and Gap Set Under Essentials",
+    "type": "checkbox"
+  },
+  {
+    "property": "uc.pinned.height",
+    "label": "Pinned Tab Height",
+    "type": "dropdown",
+    "placeholder": "Default",
+    "options": [
+      {
+        "label": "Small",
+        "value": "small"
+      },
+      {
+        "label": "Normal",
+        "value": "normal"
+      },
+      {
+        "label": "Large",
+        "value": "large"
+      }
+    ]
+  },
+  {
+    "type": "separator",
+    "label": "Scrolling and Startup"
+  },
+  {
+    "property": "uc.pins.stay-at-top",
+    "label": "Scroll Pins Separately\nKeep pins at the top while you scroll unpinned tabs.",
+    "type": "checkbox"
+  },
+  {
+    "property": "uc.remove-sidebar-scrollbar",
+    "label": "Hide the Sidebar Scrollbar\nYou can still scroll with a wheel or trackpad.",
+    "type": "checkbox"
+  },
+  {
+    "property": "browser.sessionstore.restore_pinned_tabs_on_demand",
+    "label": "Load Pinned Tabs When Selected\nSaves memory at startup. Takes effect next time Zen starts.",
+    "type": "checkbox"
+  },
+  {
+    "type": "separator",
+    "label": "Essentials"
+  },
+  {
+    "property": "uc.essentials.position",
+    "label": "Position in the Sidebar\nEssentials are tabs shared across Spaces.",
+    "type": "dropdown",
+    "placeholder": "Top",
+    "options": [
+      {
+        "label": "Bottom",
+        "value": "bottom"
+      }
+    ]
+  },
+  {
     "property": "uc.essentials.width",
-    "label": "Width of each Essential before the row wraps",
+    "label": "Width of Each Essential",
     "type": "dropdown",
     "placeholder": "Zen Default",
     "defaultValue": "Normal",
@@ -22,7 +147,7 @@
   },
   {
     "property": "uc.essentials.gap",
-    "label": "Gap between Essentials",
+    "label": "Gap Between Essentials",
     "type": "dropdown",
     "placeholder": "Zen Default",
     "defaultValue": "Normal",
@@ -42,13 +167,34 @@
     ]
   },
   {
-    "property": "uc.pins.essentials-layout",
-    "label": "Use the same width and gap for the pinned tab grid",
+    "property": "uc.essentials.grid-count",
+    "label": "Limit Essentials per Row",
+    "type": "checkbox"
+  },
+  {
+    "property": "mod.superpins.essentials.grid-count",
+    "label": "Maximum Essentials per Row\nEnter a whole number with the limit on.",
+    "type": "string",
+    "defaultValue": "1"
+  },
+  {
+    "property": "uc.essentials.auto-grow",
+    "label": "Stretch Essentials to Fill Each Row",
+    "type": "checkbox"
+  },
+  {
+    "property": "uc.essentials.same-height",
+    "label": "Match the Height of Pinned Tabs",
+    "type": "checkbox"
+  },
+  {
+    "property": "uc.essentials.box-like-corners",
+    "label": "Use Squarer Corners",
     "type": "checkbox"
   },
   {
     "property": "uc.essentials.color-scheme",
-    "label": "Essential backgrounds",
+    "label": "Background of Inactive Essentials",
     "type": "dropdown",
     "placeholder": "Zen Default",
     "options": [
@@ -59,179 +205,72 @@
     ]
   },
   {
-    "property": "uc.essentials.box-like-corners",
-    "label": "Give Essentials less rounded corners",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.essentials.same-height",
-    "label": "Match the height of Essentials to pinned tabs",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.essentials.auto-grow",
-    "label": "Stretch Essentials to fill each row",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.essentials.transition-bg",
-    "label": "Animate background for essentials on hover.",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.essentials.transition-speed",
-    "label": "Essential hover duration (for example, 100ms)",
-    "type": "string",
-    "defaultValue": "100ms"
-  },
-  {
-    "property": "uc.essentials.position",
-    "label": "Position of Essentials",
-    "type": "dropdown",
-    "placeholder": "Top",
-    "options": [
-      {
-        "label": "Bottom",
-        "value": "bottom"
-      }
-    ]
+    "type": "separator",
+    "label": "Borders and Backgrounds"
   },
   {
     "property": "uc.superpins.border.essentials",
-    "label": "Add a border around Essentials",
+    "label": "Border Around Essentials",
     "type": "checkbox"
   },
   {
     "property": "uc.superpins.border.pins",
-    "label": "Add a border around Pins",
+    "label": "Border Around Pinned Tabs",
     "type": "checkbox"
   },
   {
     "property": "uc.superpins.border.normal",
-    "label": "Add a border around normal tabs",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.superpins.pinned-extensions",
-    "label": "Arrange buttons added to the tabs toolbar in rows above the tabs",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.pins.legacy-layout",
-    "label": "Show pinned tabs as an icon grid in the expanded sidebar",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.pins.auto-grow",
-    "label": "Stretch icons in the pinned tab grid to fill each row",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.pins.full-width-folders",
-    "label": "Keep tab titles inside folders when using the icon grid",
+    "label": "Border Around Unpinned Tabs",
     "type": "checkbox"
   },
   {
     "property": "uc.pins.bg",
-    "label": "Add a background to each pinned tab",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.pins.transition-bg",
-    "label": "Animate background for pinned tabs on hover",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.pins.transition-speed",
-    "label": "Pinned tab hover duration (for example, 100ms)",
-    "type": "string",
-    "defaultValue": "100ms"
-  },
-  {
-    "property": "zen.workspaces.show-workspace-indicator",
-    "label": "Show the workspace name and menu",
-    "type": "checkbox",
-    "defaultValue": true
-  },
-  {
-    "property": "zen.workspaces.indicator-name-center",
-    "label": "Center the workspace indicator name",
-    "type": "checkbox"
-  },
-  {
-    "property": "zen.workspaces.indicator-position",
-    "label": "Select the position of the workspace indicator",
-    "type": "dropdown",
-    "placeholder": "Default",
-    "options": [
-      {
-        "label": "Top",
-        "value": "top"
-      },
-      {
-        "label": "Bottom",
-        "value": "bottom"
-      }
-    ]
-  },
-  {
-    "property": "browser.sessionstore.restore_pinned_tabs_on_demand",
-    "label": "Loads pinned tabs only when using them, instead of loading all of them on startup",
-    "type": "checkbox"
-  },
-  {
-    "property": "uc.pins.stay-at-top",
-    "label": "Keep pinned tabs at the top when scrolling",
+    "label": "Add a Background to Each Pinned Tab",
     "type": "checkbox"
   },
   {
     "property": "uc.pins.active-bg",
-    "label": "Use a custom background for the selected pinned tab",
+    "label": "Use a Custom Colour for the Selected Pin",
     "type": "checkbox"
   },
   {
     "property": "mod.superpins.pins.active-bg",
-    "label": "Selected tab color (for example, #4677a1)",
+    "label": "Selected Pin Colour\nWith custom colour on, enter a colour such as #4677a1.",
     "type": "string"
   },
   {
-    "property": "uc.tabs.strikethrough-on-pending",
-    "label": "Adds a strikethrough effect on unloaded tabs",
+    "type": "separator",
+    "label": "Hover Effects"
+  },
+  {
+    "property": "uc.pins.transition-bg",
+    "label": "Animate Pinned Tab Backgrounds",
     "type": "checkbox"
   },
   {
-    "property": "uc.remove-sidebar-scrollbar",
-    "label": "Removes the sidebar scrollbar",
+    "property": "uc.pins.transition-speed",
+    "label": "Pinned Tab Animation Length\nFor example, 100ms is a tenth of a second.",
+    "type": "string",
+    "defaultValue": "100ms"
+  },
+  {
+    "property": "uc.essentials.transition-bg",
+    "label": "Animate Essential Backgrounds",
     "type": "checkbox"
   },
   {
-    "property": "uc.pins.separator-at-bottom",
-    "label": "When the divider is hidden, show it and Clear at the bottom",
-    "type": "checkbox"
+    "property": "uc.essentials.transition-speed",
+    "label": "Essential Animation Length\nFor example, 100ms is a tenth of a second.",
+    "type": "string",
+    "defaultValue": "100ms"
   },
   {
-    "property": "uc.tabs.show-separator",
-    "label": "Show the divider and Clear button above ordinary tabs",
-    "type": "dropdown",
-    "placeholder": "Default",
-    "options": [
-      {
-        "label": "Never",
-        "value": "never"
-      },
-      {
-        "label": "When there are pinned tabs",
-        "value": "pinned-shown"
-      },
-      {
-        "label": "When there are Essentials and/or pinned tabs",
-        "value": "essentials-shown"
-      }
-    ]
+    "type": "separator",
+    "label": "Unloaded Tabs"
   },
   {
     "property": "uc.tabs.dim-type",
-    "label": "Dim the selected parts of a tab when it is unloaded",
+    "label": "Dim Tabs That Are Out of Memory",
     "type": "dropdown",
     "options": [
       {
@@ -249,28 +288,53 @@
     ]
   },
   {
-    "property": "uc.pinned.height",
-    "label": "Pinned tab height",
+    "property": "uc.tabs.strikethrough-on-pending",
+    "label": "Put a Line Through Their Titles",
+    "type": "checkbox"
+  },
+  {
+    "type": "separator",
+    "label": "Space Name and Toolbar"
+  },
+  {
+    "property": "zen.workspaces.show-workspace-indicator",
+    "label": "Show the Space Name and Menu",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "zen.workspaces.indicator-name-center",
+    "label": "Centre the Space Name",
+    "type": "checkbox"
+  },
+  {
+    "property": "zen.workspaces.indicator-position",
+    "label": "Space Name and Menu Position",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [
       {
-        "label": "Small",
-        "value": "small"
+        "label": "Top",
+        "value": "top"
       },
       {
-        "label": "Normal",
-        "value": "normal"
-      },
-      {
-        "label": "Large",
-        "value": "large"
+        "label": "Bottom",
+        "value": "bottom"
       }
     ]
   },
   {
+    "property": "uc.superpins.pinned-extensions",
+    "label": "Arrange Extra Toolbar Buttons in Rows Above the Tabs",
+    "type": "checkbox"
+  },
+  {
+    "type": "separator",
+    "label": "Icon Sizes"
+  },
+  {
     "property": "uc.favicon.size",
-    "label": "Tab icon size",
+    "label": "Tabs",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [
@@ -290,7 +354,7 @@
   },
   {
     "property": "uc.workspace.icon.size",
-    "label": "Size of workspace icons",
+    "label": "Space Switcher",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [
@@ -314,7 +378,7 @@
   },
   {
     "property": "uc.workspace.current.icon.size",
-    "label": "Size of current workspace indicator icon",
+    "label": "Current Space Name and Menu",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [
@@ -331,27 +395,5 @@
         "value": "large"
       }
     ]
-  },
-  {
-    "property": "uc.essentials.grid-count",
-    "label": "Limit the number of Essentials in a row",
-    "type": "checkbox"
-  },
-  {
-    "property": "mod.superpins.essentials.grid-count",
-    "label": "Maximum Essentials per row (whole number)",
-    "type": "string",
-    "defaultValue": "1"
-  },
-  {
-    "property": "uc.pins.grid-count",
-    "label": "Limit the number of icons per row in the pinned tab grid",
-    "type": "checkbox"
-  },
-  {
-    "property": "mod.superpins.pins.grid-count",
-    "label": "Maximum pinned tabs per row (whole number)",
-    "type": "string",
-    "defaultValue": "1"
   }
 ]

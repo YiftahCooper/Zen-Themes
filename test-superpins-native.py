@@ -1,7 +1,7 @@
 """Exercise the installed SuperPins package in a disposable Linux Zen.
 
 Set ZENSHOT_TOOLS to the development/tools folder of Zen-Mods.
-Use --capture to regenerate the README example from the fictional pages below.
+Use --capture to regenerate the README examples from the fictional pages below.
 Use --folders to also load Better Zen Folders from that checkout.
 """
 import argparse
@@ -140,6 +140,43 @@ def run(screen, z, base, capture, folders):
           return [a.x,r.y,a.width,Math.max(...T.inner.map(t=>rect(t).bottom))-r.y+10];""")
         screen.grab(ROOT / "SuperPins" / "images" / "grid.png", crop=box)
 
+    # Zen can hide just the button. SuperPins can hide the entire row.
+    js("""T.divider = T.pane.querySelector('.pinned-tabs-container-separator');
+          T.clear = T.divider.querySelector('toolbarbutton');
+          T.dividerPrefs = ['zen.view.show-clear-tabs-button', 'uc.tabs.show-separator',
+                            'uc.pins.separator-at-bottom'];
+          T.saved = T.dividerPrefs.map(key => !p.prefHasUserValue(key) ? null :
+            p.getPrefType(key) === p.PREF_STRING ? p.getStringPref(key) : p.getBoolPref(key));
+          p.setBoolPref(T.dividerPrefs[0],true);
+          p.setStringPref(T.dividerPrefs[1],'pinned-shown');
+          p.setBoolPref(T.dividerPrefs[2],false);
+          await sleep(450);""")
+    def divider_shot(name):
+        if capture:
+            box = js("""const a = rect(gNavToolbox), last = rect(T.inner.at(-1));
+              return [a.x,last.y-2,a.width,Math.min(...T.ordinary.map(t=>rect(t).y))-last.y+2];""")
+            screen.grab(ROOT / "SuperPins" / "images" / name, crop=box)
+    x, y = js("""const r = rect(T.clear);
+      return [mozInnerScreenX+r.x+r.width/2, mozInnerScreenY+r.y+r.height/2];""")
+    xdo("mousemove", str(round(x * screen.scale)), str(round(y * screen.scale)), pause=.8)
+    check("Clear on hover", "hit(T.clear) && rect(T.divider).height > 0")
+    divider_shot("clear.png")
+    js("""p.setBoolPref(T.dividerPrefs[0],false);await sleep(400);""")
+    check("Zen hides Clear alone", "!rect(T.clear).width && rect(T.divider).height > 0")
+    divider_shot("divider-only.png")
+    js("""p.setBoolPref(T.dividerPrefs[0],true);
+          p.setStringPref(T.dividerPrefs[1],'never');await sleep(400);""")
+    check("Never hides the whole row", "!rect(T.divider).height && !rect(T.clear).width")
+    xdo("mousemove", str(700 * screen.scale), str(400 * screen.scale), pause=.45)
+    divider_shot("no-divider.png")
+    js("""T.dividerPrefs.forEach((key,i)=>{
+            const val=T.saved[i];
+            if (val===null) p.clearUserPref(key);
+            else if(typeof val==='string') p.setStringPref(key,val);
+            else p.setBoolPref(key,val);
+          });
+          await sleep(350);""")
+
     js("""p.setBoolPref('uc.pins.full-width-folders',false);
           await sleep(500);""")
     if folders:
@@ -249,6 +286,35 @@ def run(screen, z, base, capture, folders):
       && window.__superPinsOrientation !== T.orientation && !T.style.isConnected
       && document.querySelectorAll('#superpins-slot-sizing').length === 1
       && window.__zenSectionScrollRepair?.owners.size === 1 && hit(T.head)""")
+
+    # Opening Sine must honour a previously hidden Clear button. Check the
+    # controls themselves, including their order, instead of only setting prefs.
+    js("""p.setBoolPref('zen.view.show-clear-tabs-button',false);
+          p.setBoolPref('uc.pins.separator-at-bottom',false);
+          T.settings=gBrowser.addTrustedTab('about:preferences#sineMods');
+          gBrowser.selectedTab=T.settings;
+          const doc=()=>T.settings.linkedBrowser.contentDocument;
+          for (let i=0;i<150 && !doc()?.querySelector('.sineItemConfigureButton');i++) await sleep(100);
+          T.doc=doc(); T.doc.defaultView.gotoPref('paneSineMods'); await sleep(700);
+          const item=T.doc.querySelector('.sineItem[mod-id="ad97bb70-0066-4e42-9b5f-173a5e42c6fc"]');
+          item.querySelector('.sineItemConfigureButton').click(); await sleep(850);
+          T.dialog=item.querySelector('dialog[open]');
+          T.toggle=T.dialog.querySelector('#zen-view-show-clear-tabs-button checkbox');
+          T.doc.activeElement?.blur(); await sleep(300);""")
+    check("Clear switch respects an existing off setting", """!T.toggle.checked
+      && !p.getBoolPref('zen.view.show-clear-tabs-button')
+      && T.dialog.querySelector('#uc-tabs-show-separator menulist').value === 'never'""")
+    check("divider controls fit at the top", """rect(T.dialog).width <= 696
+      && T.dialog.scrollWidth <= T.dialog.clientWidth+1
+      && rect(T.toggle).bottom < rect(T.dialog).bottom
+      && T.dialog.querySelector('.separator-label').textContent === 'Divider and Clear'""")
+    js("T.toggle.click(); await sleep(800);")
+    check("Clear switch updates Zen", "p.getBoolPref('zen.view.show-clear-tabs-button')")
+    if capture:
+        box = js("""const w=T.doc.defaultView, d=rect(T.dialog);
+          const next=rect(T.dialog.querySelectorAll('.separator-label')[1].parentElement);
+          return [w.mozInnerScreenX+d.left,w.mozInnerScreenY+d.top,d.width,next.top-d.top+5];""")
+        screen.grab(ROOT / "SuperPins" / "images" / "divider-settings.png", crop=box)
 
 
 def main():

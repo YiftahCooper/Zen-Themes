@@ -1,6 +1,6 @@
 # Ordinary tabs disappearing below a large pinned folder
 
-With **Keep pinned tabs at the top when scrolling** enabled, expanding a large
+With **Scroll Pins Separately** (previously **Keep pinned tabs at the top when scrolling**) enabled, expanding a large
 pinned folder could make the ordinary tabs below it impossible to reach.
 Collapsing the folder brought them back. The tabs were still there; their
 section had been squeezed to zero height.
@@ -123,7 +123,7 @@ python3 test-superpins-native.py
 python3 test-superpins-native.py --folders
 ```
 
-Use `--capture` on the standalone test to regenerate the README image. Both
+Use `--capture` on the standalone test to regenerate the README images. Both
 tests create a disposable profile with local example pages, move the pointer
 over the icons, click them, check heights during folding, resize the window
 and reload Sine. The second test enables Better Zen Folders and checks that
