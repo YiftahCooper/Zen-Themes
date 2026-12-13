@@ -10,9 +10,16 @@ declare global {
   interface Window {
     __superPinsSlotSizing?: ScrollOwner;
     __zenSectionScrollRepair?: SharedSectionScrolling;
+    gZenUIManager?: { _isOwner?(seq?: number): boolean };
+    gReduceMotion?: boolean;
   }
 }
 declare const gBrowser: { selectedTab: Element };
+interface TabEventDetail {
+  previousTab?: { closing?: boolean };
+  onElementPicked?: boolean;
+  closeSeq?: number;
+}
 
 /* Gecko needs author-origin ::part sizing for the native shadow slot.
  * Section scrolling keeps native input behavior through the shared support below.
@@ -31,10 +38,16 @@ declare const gBrowser: { selectedTab: Element };
   style.textContent = `@media ${query} {
     #tabbrowser-arrowscrollbox > zen-workspace[active="true"] >
     arrowscrollbox.workspace-arrowscrollbox::part(items-wrapper) { min-height: 0 !important; }
+  }
+  @media (-moz-pref("zen.tabs.vertical")) and (-moz-pref("uc.remove-sidebar-scrollbar")) {
+    #tabbrowser-arrowscrollbox .workspace-arrowscrollbox::part(scrollbox) {
+      scrollbar-width: none !important;
+    }
   }`;
   document.documentElement.appendChild(style);
   const owner = {
     destroy: () => {
+      if (window[key] !== owner) return;
       release();
       style.remove();
       window.removeEventListener("unload", owner.destroy);
@@ -46,15 +59,16 @@ declare const gBrowser: { selectedTab: Element };
   if (typeof window.addUnloadListener === "function")
     window.addUnloadListener(owner.destroy);
   else window.addEventListener("unload", owner.destroy, { once: true });
+
   // Both mods share one set of listeners; unloading either keeps the other alive.
   // The native selection reveal is gated on the outer scroller overflowing, which
   // is false once these mods use section scrollers. No keyboard/drop handlers are
   // replaced, and all actual selection, grouping and dropping remains native.
-  // Version 2 adds drag edge-scrolling for the ordinary tab list. Each mod ships a
+  // Version 4 waits for a folded selection and animates returns to pins. Each mod ships a
   // copy, so a newer copy takes over an older one whichever mod loads first.
   function acquireSectionScrolling(owner: object, media: MediaQueryList) {
     const key = "__zenSectionScrollRepair",
-      version = 2;
+      version = 4;
     let shared = window[key];
     if (shared && !((shared.version ?? 0) >= version)) {
       const previous = shared,
@@ -90,6 +104,15 @@ declare const gBrowser: { selectedTab: Element };
       const active = () => [...owners.values()].some((query) => query.matches);
       const reveal = (event: Event) => {
         if (!active()) return;
+        // Opening an address can reuse a blank tab without a TabSelect event.
+        const confirmed = event.type === "ZenURLBarClosed";
+        const detail = (event as CustomEvent<TabEventDetail>).detail;
+        if (
+          confirmed &&
+          (!detail?.onElementPicked ||
+            window.gZenUIManager?._isOwner?.(detail.closeSeq) === false)
+        )
+          return;
         const target =
           event.type === "focusin"
             ? (event.target as Element | null)?.closest?.(
@@ -103,20 +126,50 @@ declare const gBrowser: { selectedTab: Element };
         )
           return;
         cancelAnimationFrame(revealFrame);
-        revealFrame = requestAnimationFrame(() => {
-          revealFrame = 0;
-          if (
-            active() &&
-            target.isConnected &&
-            target.getBoundingClientRect().height
-          ) {
-            target.scrollIntoView({
-              block: "nearest",
-              inline: "nearest",
-              behavior: "instant",
-            });
-          }
+        const frame = requestAnimationFrame(() => {
+          // Ctrl+Tab can select a collapsed row while it is still zero pixels tall.
+          const selecting = event.type === "TabSelect";
+          const tab = target as Element & {
+            group?: Element;
+            pinned?: boolean;
+          };
+          const opening =
+            (selecting || event.type === "focusin") &&
+            tab.group &&
+            tab
+              .getAnimations?.()
+              .find((animation) =>
+                (animation.effect as KeyframeEffect | null)
+                  ?.getKeyframes?.()
+                  .some((key) => key.height !== undefined)
+              );
+          const show = () => {
+            if (revealFrame !== frame) return; // A newer focus or selection took priority.
+            revealFrame = 0;
+            if ((selecting || confirmed) && target !== gBrowser.selectedTab)
+              return;
+            if (
+              active() &&
+              target.isConnected &&
+              target.getBoundingClientRect().height
+            ) {
+              // Zen selects the successor before marking the old tab closing.
+              const returning =
+                selecting &&
+                detail?.previousTab?.closing &&
+                (tab.pinned || tab.group?.localName === "zen-folder");
+              const animate = (opening || returning) && !window.gReduceMotion;
+              target.scrollIntoView({
+                block: "nearest",
+                inline: "nearest",
+                behavior: animate ? "smooth" : "instant",
+              });
+            }
+          };
+          if (opening) void opening.finished.then(show, () => {});
+          else show();
         });
+        revealFrame = frame;
       };
       const stopDrag = () => {
         cancelAnimationFrame(dragFrame);
@@ -193,6 +246,7 @@ declare const gBrowser: { selectedTab: Element };
         ["TabSelect", reveal],
         ["focusin", reveal],
         ["resize", reveal],
+        ["ZenURLBarClosed", reveal],
         ["dragover", dragOver],
         ["dragleave", dragLeave],
         ["drop", stopDrag],
