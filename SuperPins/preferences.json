@@ -206,12 +206,12 @@
   },
   {
     "property": "uc.pins.separator-at-bottom",
-    "label": "Show separator at bottom when it would normally be hidden",
+    "label": "Show the divider and Clear at the bottom when hidden above",
     "type": "checkbox"
   },
   {
     "property": "uc.tabs.show-separator",
-    "label": "When to display separator",
+    "label": "Show the divider and Clear above unpinned tabs",
     "type": "dropdown",
     "placeholder": "Default",
     "options": [

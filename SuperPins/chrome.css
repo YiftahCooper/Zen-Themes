@@ -90,11 +90,16 @@
       }
 
       @media (-moz-pref("uc.pins.separator-at-bottom")) {
-        &:has(.tabbrowser-tab),
-        &:not(:has(.tabbrowser-tab)) {
-          position: fixed !important;
-          bottom: 0;
+        #tabbrowser-tabs & {
+          position: static !important;
           padding-bottom: 0 !important;
+        }
+
+        .pinned-tabs-container-separator {
+          position: absolute !important;
+          bottom: 0;
+          left: var(--zen-toolbox-padding);
+          width: calc(100% - var(--zen-toolbox-padding) * 2) !important;
         }
       }
     }
@@ -111,15 +116,41 @@
       padding-bottom: 0 !important;
 
       @media (-moz-pref("uc.pins.separator-at-bottom")) {
-        position: fixed !important;
-        bottom: 0;
-        padding-bottom: 0 !important;
+        #tabbrowser-tabs & {
+          position: static !important;
+          padding-bottom: 0 !important;
+        }
+
+        .pinned-tabs-container-separator {
+          position: absolute !important;
+          bottom: 0;
+          left: var(--zen-toolbox-padding);
+          width: calc(100% - var(--zen-toolbox-padding) * 2) !important;
+        }
       }
 
       @media not (-moz-pref("uc.pins.separator-at-bottom")) {
         .pinned-tabs-container-separator {
           display: none !important;
         }
+      }
+    }
+  }
+
+  /* Reserve a row for the divider and Clear. Moving the entire pinned
+   * section to the bottom makes tall folders overlap ordinary tabs. */
+  @media (-moz-pref("uc.pins.separator-at-bottom")) {
+    @media (-moz-pref("uc.tabs.show-separator", "never")) {
+      .workspace-arrowscrollbox {
+        padding-bottom: var(--zen-size-22, 22px);
+      }
+    }
+
+    @media (-moz-pref("uc.tabs.show-separator", "pinned-shown")) {
+      .workspace-arrowscrollbox:not(
+        :has(.zen-workspace-pinned-tabs-section .tabbrowser-tab)
+      ) {
+        padding-bottom: var(--zen-size-22, 22px);
       }
     }
   }
@@ -799,6 +830,11 @@
       flex: 0 1 auto;
       min-height: 0;
       overflow-y: auto !important;
+    }
+
+    /* A tall folder must not shrink the in-list divider to zero height. */
+    #tabbrowser-arrowscrollbox .pinned-tabs-container-separator {
+      flex-shrink: 0;
     }
 
     #tabbrowser-arrowscrollbox .zen-workspace-normal-tabs-section {
