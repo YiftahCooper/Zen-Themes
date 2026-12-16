@@ -10,6 +10,7 @@ const groups = new Map<string, string[]>();
 
 for (const entry of entrypoints) {
   const pkg = entry.split(sep)[0];
+  if (!pkg) throw new Error(`Missing package name in source path ${entry}`);
   if (!groups.has(pkg)) groups.set(pkg, []);
   groups.get(pkg)!.push(entry);
 }
