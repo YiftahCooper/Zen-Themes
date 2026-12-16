@@ -71,9 +71,11 @@ in Zen or another version of SuperPins keep their values.
 
 ### Essentials and pins
 
-- **Essentials** start at the top. Move them to the bottom, match their height
-  to pins, stretch short rows, make corners squarer or choose a transparent
-  background for idle tabs.
+- **Position in the Sidebar** starts at **Top**. Choose **Bottom** to keep
+  Essentials below your tabs. You can drag ordinary tabs to reorder them
+  in either layout.
+- You can match the height of Essentials to pins, stretch short rows, make
+  corners squarer or choose a transparent background for idle tabs.
 - **Width and gap** both start at **Normal**. Choose **Thin** or **Wide**
   to fit more or fewer Essentials in a row. Pick **Small** or **Big** for the
   gap. The pin grid can use the same width and gap.
@@ -99,7 +101,7 @@ in Zen or another version of SuperPins keep their values.
   setting. It was on in a fresh Zen 1.26b profile. Changes take effect the
   next time Zen starts.
 
-SuperPins 1.7.7 was tested with Sine on Zen 1.26b in fresh Linux profiles.
+SuperPins 1.7.8 was tested with Sine on Zen 1.26b in fresh Linux profiles.
 
 ## Install
 

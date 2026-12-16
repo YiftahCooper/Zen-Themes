@@ -1,6 +1,7 @@
 """Exercise the installed SuperPins package in a disposable Linux Zen.
 
 Set ZENSHOT_TOOLS to the development/tools folder of Zen-Mods.
+Use --drag to check tab reordering with two Essentials and three ordinary tabs.
 Use --capture to regenerate the README examples from the fictional pages below.
 Use --folders to also load Better Zen Folders from that checkout.
 """
@@ -317,23 +318,99 @@ def run(screen, z, base, capture, folders):
         screen.grab(ROOT / "SuperPins" / "images" / "divider-settings.png", crop=box)
 
 
+def check_drag(screen, z, base):
+    """Move the middle tab above the first row, then back below it."""
+    z.ready()
+    screen.fit(z)
+    focus_x_window(z.m)
+    js = z.m.chrome
+    js("""
+      const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const T = window.superPinsDrag = {};
+      return (async () => {
+        const first = gBrowser.selectedTab;
+        const opts = {inBackground:true, triggeringPrincipal:Services.scriptSecurityManager.getSystemPrincipal()};
+        T.tabs = Array.from({length:5}, (_, i) => gBrowser.addTab(arguments[0] + i, opts));
+        gBrowser.selectedTab = T.tabs[2];
+        if (first.isEmpty) gBrowser.removeTab(first);
+        for (const t of T.tabs.slice(3)) {
+          gZenPinnedTabManager.addToEssentials(t);
+          await sleep(150);
+        }
+        T.order = () => Array.from(gBrowser.tabs).filter(t => T.tabs.includes(t) && !t.pinned);
+        await sleep(900);
+      })();
+    """, base)
+    for position, down, cancel in [('bottom', False, True), ('bottom', False, False),
+                                   ('bottom', True, False), ('top', False, False)]:
+        start, end, before = js("""
+          const T = window.superPinsDrag;
+          Services.prefs.setStringPref("uc.essentials.position", arguments[0]);
+          const down = arguments[1];
+          return new Promise(resolve => setTimeout(() => {
+            const rows = T.order();
+            const [a,b] = rows.slice(0,2).map(t => t.getBoundingClientRect());
+            const grid = T.tabs[3].getBoundingClientRect();
+            if (!grid.height || (grid.top > b.top) !== (arguments[0] === "bottom"))
+              throw Error("Unexpected Essentials position");
+            const point = (r,y) => [r.x + 60, y];
+            resolve([point(down ? a : b, down ? a.y+a.height/2 : b.y+b.height/2),
+                     point(down ? b : a, down ? b.bottom-6 : a.top+6),
+                     rows.map(t => T.tabs.indexOf(t))]);
+          }, 450));
+        """, position, down)
+
+        def move(fraction):
+            coords = [str(round((a + (b - a) * fraction) * screen.scale)) for a, b in zip(start, end)]
+            xdo("mousemove", *coords, pause=.04)
+
+        move(0)
+        xdo("mousedown", "1", pause=.15)
+        try:
+            for i in range(1, 15):
+                move(i / 14)
+            if cancel:
+                assert js("""
+                  const T = window.superPinsDrag;
+                  return T.order()[0].classList.contains("zen-drop-target") &&
+                    T.tabs[3].screenY > T.order()[2].screenY;
+                """), "the target must be active and Essentials must stay below the tabs"
+                xdo("key", "Escape")
+        finally:
+            xdo("mouseup", "1", pause=.7)
+        after, visible, marked = js("""
+          const T = window.superPinsDrag, rows = T.order();
+          return [rows.map(t => T.tabs.indexOf(t)),
+            rows.slice().sort((a,b) => a.screenY-b.screenY).map(t => T.tabs.indexOf(t)),
+            T.tabs.some(t => t.classList.contains("zen-drop-target"))];
+        """)
+        expected = before if cancel else [before[1], before[0], before[2]]
+        assert after == visible == expected and not marked, (position, expected, after, visible, marked)
+        print("PASS", position, "cancel" if cancel else "down" if down else "up", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", action="store_true")
     parser.add_argument("--folders", action="store_true")
+    parser.add_argument("--drag", action="store_true")
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", 0), Page) as srv:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             mods = [ROOT / "SuperPins"]
-            prefs = dict(PREFS)
+            prefs = {"zen.view.sidebar-expanded": True} if args.drag else dict(PREFS)
             if args.folders:
                 mods.append(TOOLS.parents[1] / "better-zen-folders")
                 prefs["better-zen-folders.show-root-pin-badge"] = True
                 prefs["better-zen-folders.folder-url-pins-consent-version"] = 1
             with Screen(size=(1050, 770), display=DISPLAY, scale=2) as screen:
                 with screen.zen("superpins", mods=mods, prefs=prefs) as z:
-                    run(screen, z, f"http://127.0.0.1:{srv.server_port}/", args.capture, args.folders)
+                    base = f"http://127.0.0.1:{srv.server_port}/"
+                    if args.drag:
+                        check_drag(screen, z, base)
+                    else:
+                        run(screen, z, base, args.capture, args.folders)
         finally:
             srv.shutdown()
 
