@@ -466,7 +466,7 @@
 
   /* Puts Essentials at the bottom */
   @media (-moz-pref("uc.essentials.position", "bottom")) {
-    #navigator-toolbox:not(:has(#zen-drag-indicator)) {
+    #navigator-toolbox {
       #tabbrowser-arrowscrollbox {
         position: relative !important;
         overflow-x: hidden !important;

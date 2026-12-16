@@ -23,7 +23,7 @@ interface TabEventDetail {
 
 /* Gecko needs author-origin ::part sizing for the native shadow slot.
  * Section scrolling keeps native input behavior through the shared support below.
- * No preferences, tabs, folders, or native methods are changed by this module.
+ * Zen still owns tab movement and the drop itself.
  */
 (() => {
   const key = "__superPinsSlotSizing";
@@ -45,9 +45,69 @@ interface TabEventDetail {
     }
   }`;
   document.documentElement.appendChild(style);
+  const stopTargeting = watchDropTarget();
+  // Zen searches rows in tab order, with Essentials first. When they are
+  // drawn last, use Zen's explicit drop target for the row under the pointer.
+  function watchDropTarget() {
+    const strip = document.getElementById?.("tabbrowser-tabs");
+    if (!strip) return;
+    const bottom = window.matchMedia(
+      '(-moz-pref("zen.tabs.vertical")) and (-moz-pref("uc.essentials.position", "bottom"))'
+    );
+    const type = "application/x-moz-tabbrowser-tab";
+    const ordinary = "tab.tabbrowser-tab:not([pinned], [zen-empty-tab])";
+    let marked: Element | null = null;
+    function clear() {
+      marked?.classList.remove("zen-drop-target");
+      marked = null;
+    }
+    function aim(event: DragEvent) {
+      if (!bottom.matches) return;
+      const row = (event.target as Element)?.closest?.(ordinary);
+      if (row === marked) return;
+      clear();
+      if (
+        !row ||
+        row.closest("[split-view-group], .zen-drop-target") ||
+        !event.dataTransfer?.types.includes(type)
+      )
+        return;
+      const transfer = event.dataTransfer as DataTransfer & {
+        mozGetDataAt?(type: string, index: number): Element | null;
+      };
+      let source;
+      try {
+        source = transfer.mozGetDataAt?.(type, 0);
+      } catch {
+        return;
+      }
+      if (
+        !source?.matches?.(ordinary) ||
+        source.ownerDocument !== row.ownerDocument ||
+        source === row ||
+        source.closest("[split-view-group]") ||
+        (source.hasAttribute("multiselected") &&
+          row.hasAttribute("multiselected"))
+      )
+        return;
+      row.classList.add("zen-drop-target");
+      marked = row;
+    }
+    const end = ["drop", "dragend", "dragleave", "blur"];
+    strip.addEventListener("dragover", aim, true);
+    for (const name of end) window.addEventListener(name, clear, true);
+    bottom.addEventListener("change", clear);
+    return () => {
+      clear();
+      strip.removeEventListener("dragover", aim, true);
+      for (const name of end) window.removeEventListener(name, clear, true);
+      bottom.removeEventListener("change", clear);
+    };
+  }
   const owner = {
     destroy: () => {
       if (window[key] !== owner) return;
+      stopTargeting?.();
       release();
       style.remove();
       window.removeEventListener("unload", owner.destroy);
